@@ -1,0 +1,5480 @@
+{
+  "schemaVersion": "1.0",
+  "model": {
+    "name": "resnet50",
+    "format": "TFLite"
+  },
+  "subgraphs": [
+    {
+      "id": "subgraph-0",
+      "name": "main",
+      "inputs": [
+        "tensor-0"
+      ],
+      "outputs": [
+        "tensor-182"
+      ],
+      "operations": [
+        {
+          "id": "op-0",
+          "index": 0,
+          "name": "CONV_2D_0",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-0",
+            "tensor-1",
+            "tensor-2"
+          ],
+          "outputs": [
+            "tensor-3"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-1",
+          "index": 1,
+          "name": "MAX_POOL_2D_1",
+          "type": "MAX_POOL_2D",
+          "inputs": [
+            "tensor-3"
+          ],
+          "outputs": [
+            "tensor-4"
+          ],
+          "options": {
+            "padding": "VALID",
+            "strideH": 2,
+            "strideW": 2,
+            "filterHeight": 3,
+            "filterWidth": 3
+          }
+        },
+        {
+          "id": "op-2",
+          "index": 2,
+          "name": "CONV_2D_2",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-4",
+            "tensor-5",
+            "tensor-6"
+          ],
+          "outputs": [
+            "tensor-7"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-3",
+          "index": 3,
+          "name": "CONV_2D_3",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-7",
+            "tensor-8",
+            "tensor-9"
+          ],
+          "outputs": [
+            "tensor-10"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-4",
+          "index": 4,
+          "name": "CONV_2D_4",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-10",
+            "tensor-11",
+            "tensor-12"
+          ],
+          "outputs": [
+            "tensor-13"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-5",
+          "index": 5,
+          "name": "CONV_2D_5",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-4",
+            "tensor-14",
+            "tensor-15"
+          ],
+          "outputs": [
+            "tensor-16"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-6",
+          "index": 6,
+          "name": "ADD_6",
+          "type": "ADD",
+          "inputs": [
+            "tensor-13",
+            "tensor-16"
+          ],
+          "outputs": [
+            "tensor-17"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-7",
+          "index": 7,
+          "name": "CONV_2D_7",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-17",
+            "tensor-18",
+            "tensor-19"
+          ],
+          "outputs": [
+            "tensor-20"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-8",
+          "index": 8,
+          "name": "CONV_2D_8",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-20",
+            "tensor-21",
+            "tensor-22"
+          ],
+          "outputs": [
+            "tensor-23"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-9",
+          "index": 9,
+          "name": "CONV_2D_9",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-23",
+            "tensor-24",
+            "tensor-25"
+          ],
+          "outputs": [
+            "tensor-26"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-10",
+          "index": 10,
+          "name": "ADD_10",
+          "type": "ADD",
+          "inputs": [
+            "tensor-26",
+            "tensor-17"
+          ],
+          "outputs": [
+            "tensor-27"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-11",
+          "index": 11,
+          "name": "CONV_2D_11",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-27",
+            "tensor-28",
+            "tensor-29"
+          ],
+          "outputs": [
+            "tensor-30"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-12",
+          "index": 12,
+          "name": "CONV_2D_12",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-30",
+            "tensor-31",
+            "tensor-32"
+          ],
+          "outputs": [
+            "tensor-33"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-13",
+          "index": 13,
+          "name": "CONV_2D_13",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-33",
+            "tensor-34",
+            "tensor-35"
+          ],
+          "outputs": [
+            "tensor-36"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-14",
+          "index": 14,
+          "name": "ADD_14",
+          "type": "ADD",
+          "inputs": [
+            "tensor-36",
+            "tensor-27"
+          ],
+          "outputs": [
+            "tensor-37"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-15",
+          "index": 15,
+          "name": "CONV_2D_15",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-37",
+            "tensor-38",
+            "tensor-39"
+          ],
+          "outputs": [
+            "tensor-40"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-16",
+          "index": 16,
+          "name": "CONV_2D_16",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-40",
+            "tensor-41",
+            "tensor-42"
+          ],
+          "outputs": [
+            "tensor-43"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-17",
+          "index": 17,
+          "name": "CONV_2D_17",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-43",
+            "tensor-44",
+            "tensor-45"
+          ],
+          "outputs": [
+            "tensor-46"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-18",
+          "index": 18,
+          "name": "CONV_2D_18",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-37",
+            "tensor-47",
+            "tensor-48"
+          ],
+          "outputs": [
+            "tensor-49"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-19",
+          "index": 19,
+          "name": "ADD_19",
+          "type": "ADD",
+          "inputs": [
+            "tensor-46",
+            "tensor-49"
+          ],
+          "outputs": [
+            "tensor-50"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-20",
+          "index": 20,
+          "name": "CONV_2D_20",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-50",
+            "tensor-51",
+            "tensor-52"
+          ],
+          "outputs": [
+            "tensor-53"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-21",
+          "index": 21,
+          "name": "CONV_2D_21",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-53",
+            "tensor-54",
+            "tensor-55"
+          ],
+          "outputs": [
+            "tensor-56"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-22",
+          "index": 22,
+          "name": "CONV_2D_22",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-56",
+            "tensor-57",
+            "tensor-58"
+          ],
+          "outputs": [
+            "tensor-59"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-23",
+          "index": 23,
+          "name": "ADD_23",
+          "type": "ADD",
+          "inputs": [
+            "tensor-59",
+            "tensor-50"
+          ],
+          "outputs": [
+            "tensor-60"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-24",
+          "index": 24,
+          "name": "CONV_2D_24",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-60",
+            "tensor-61",
+            "tensor-62"
+          ],
+          "outputs": [
+            "tensor-63"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-25",
+          "index": 25,
+          "name": "CONV_2D_25",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-63",
+            "tensor-64",
+            "tensor-65"
+          ],
+          "outputs": [
+            "tensor-66"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-26",
+          "index": 26,
+          "name": "CONV_2D_26",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-66",
+            "tensor-67",
+            "tensor-68"
+          ],
+          "outputs": [
+            "tensor-69"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-27",
+          "index": 27,
+          "name": "ADD_27",
+          "type": "ADD",
+          "inputs": [
+            "tensor-69",
+            "tensor-60"
+          ],
+          "outputs": [
+            "tensor-70"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-28",
+          "index": 28,
+          "name": "CONV_2D_28",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-70",
+            "tensor-71",
+            "tensor-72"
+          ],
+          "outputs": [
+            "tensor-73"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-29",
+          "index": 29,
+          "name": "CONV_2D_29",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-73",
+            "tensor-74",
+            "tensor-75"
+          ],
+          "outputs": [
+            "tensor-76"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-30",
+          "index": 30,
+          "name": "CONV_2D_30",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-76",
+            "tensor-77",
+            "tensor-78"
+          ],
+          "outputs": [
+            "tensor-79"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-31",
+          "index": 31,
+          "name": "ADD_31",
+          "type": "ADD",
+          "inputs": [
+            "tensor-79",
+            "tensor-70"
+          ],
+          "outputs": [
+            "tensor-80"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-32",
+          "index": 32,
+          "name": "CONV_2D_32",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-80",
+            "tensor-81",
+            "tensor-82"
+          ],
+          "outputs": [
+            "tensor-83"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-33",
+          "index": 33,
+          "name": "CONV_2D_33",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-83",
+            "tensor-84",
+            "tensor-85"
+          ],
+          "outputs": [
+            "tensor-86"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-34",
+          "index": 34,
+          "name": "CONV_2D_34",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-86",
+            "tensor-87",
+            "tensor-88"
+          ],
+          "outputs": [
+            "tensor-89"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-35",
+          "index": 35,
+          "name": "CONV_2D_35",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-80",
+            "tensor-90",
+            "tensor-91"
+          ],
+          "outputs": [
+            "tensor-92"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-36",
+          "index": 36,
+          "name": "ADD_36",
+          "type": "ADD",
+          "inputs": [
+            "tensor-89",
+            "tensor-92"
+          ],
+          "outputs": [
+            "tensor-93"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-37",
+          "index": 37,
+          "name": "CONV_2D_37",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-93",
+            "tensor-94",
+            "tensor-95"
+          ],
+          "outputs": [
+            "tensor-96"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-38",
+          "index": 38,
+          "name": "CONV_2D_38",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-96",
+            "tensor-97",
+            "tensor-98"
+          ],
+          "outputs": [
+            "tensor-99"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-39",
+          "index": 39,
+          "name": "CONV_2D_39",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-99",
+            "tensor-100",
+            "tensor-101"
+          ],
+          "outputs": [
+            "tensor-102"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-40",
+          "index": 40,
+          "name": "ADD_40",
+          "type": "ADD",
+          "inputs": [
+            "tensor-102",
+            "tensor-93"
+          ],
+          "outputs": [
+            "tensor-103"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-41",
+          "index": 41,
+          "name": "CONV_2D_41",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-103",
+            "tensor-104",
+            "tensor-105"
+          ],
+          "outputs": [
+            "tensor-106"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-42",
+          "index": 42,
+          "name": "CONV_2D_42",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-106",
+            "tensor-107",
+            "tensor-108"
+          ],
+          "outputs": [
+            "tensor-109"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-43",
+          "index": 43,
+          "name": "CONV_2D_43",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-109",
+            "tensor-110",
+            "tensor-111"
+          ],
+          "outputs": [
+            "tensor-112"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-44",
+          "index": 44,
+          "name": "ADD_44",
+          "type": "ADD",
+          "inputs": [
+            "tensor-112",
+            "tensor-103"
+          ],
+          "outputs": [
+            "tensor-113"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-45",
+          "index": 45,
+          "name": "CONV_2D_45",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-113",
+            "tensor-114",
+            "tensor-115"
+          ],
+          "outputs": [
+            "tensor-116"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-46",
+          "index": 46,
+          "name": "CONV_2D_46",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-116",
+            "tensor-117",
+            "tensor-118"
+          ],
+          "outputs": [
+            "tensor-119"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-47",
+          "index": 47,
+          "name": "CONV_2D_47",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-119",
+            "tensor-120",
+            "tensor-121"
+          ],
+          "outputs": [
+            "tensor-122"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-48",
+          "index": 48,
+          "name": "ADD_48",
+          "type": "ADD",
+          "inputs": [
+            "tensor-122",
+            "tensor-113"
+          ],
+          "outputs": [
+            "tensor-123"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-49",
+          "index": 49,
+          "name": "CONV_2D_49",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-123",
+            "tensor-124",
+            "tensor-125"
+          ],
+          "outputs": [
+            "tensor-126"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-50",
+          "index": 50,
+          "name": "CONV_2D_50",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-126",
+            "tensor-127",
+            "tensor-128"
+          ],
+          "outputs": [
+            "tensor-129"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-51",
+          "index": 51,
+          "name": "CONV_2D_51",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-129",
+            "tensor-130",
+            "tensor-131"
+          ],
+          "outputs": [
+            "tensor-132"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-52",
+          "index": 52,
+          "name": "ADD_52",
+          "type": "ADD",
+          "inputs": [
+            "tensor-132",
+            "tensor-123"
+          ],
+          "outputs": [
+            "tensor-133"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-53",
+          "index": 53,
+          "name": "CONV_2D_53",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-133",
+            "tensor-134",
+            "tensor-135"
+          ],
+          "outputs": [
+            "tensor-136"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-54",
+          "index": 54,
+          "name": "CONV_2D_54",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-136",
+            "tensor-137",
+            "tensor-138"
+          ],
+          "outputs": [
+            "tensor-139"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-55",
+          "index": 55,
+          "name": "CONV_2D_55",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-139",
+            "tensor-140",
+            "tensor-141"
+          ],
+          "outputs": [
+            "tensor-142"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-56",
+          "index": 56,
+          "name": "ADD_56",
+          "type": "ADD",
+          "inputs": [
+            "tensor-142",
+            "tensor-133"
+          ],
+          "outputs": [
+            "tensor-143"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-57",
+          "index": 57,
+          "name": "CONV_2D_57",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-143",
+            "tensor-144",
+            "tensor-145"
+          ],
+          "outputs": [
+            "tensor-146"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-58",
+          "index": 58,
+          "name": "CONV_2D_58",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-146",
+            "tensor-147",
+            "tensor-148"
+          ],
+          "outputs": [
+            "tensor-149"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-59",
+          "index": 59,
+          "name": "CONV_2D_59",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-149",
+            "tensor-150",
+            "tensor-151"
+          ],
+          "outputs": [
+            "tensor-152"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-60",
+          "index": 60,
+          "name": "CONV_2D_60",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-143",
+            "tensor-153",
+            "tensor-154"
+          ],
+          "outputs": [
+            "tensor-155"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 2,
+            "strideW": 2,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-61",
+          "index": 61,
+          "name": "ADD_61",
+          "type": "ADD",
+          "inputs": [
+            "tensor-152",
+            "tensor-155"
+          ],
+          "outputs": [
+            "tensor-156"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-62",
+          "index": 62,
+          "name": "CONV_2D_62",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-156",
+            "tensor-157",
+            "tensor-158"
+          ],
+          "outputs": [
+            "tensor-159"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-63",
+          "index": 63,
+          "name": "CONV_2D_63",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-159",
+            "tensor-160",
+            "tensor-161"
+          ],
+          "outputs": [
+            "tensor-162"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-64",
+          "index": 64,
+          "name": "CONV_2D_64",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-162",
+            "tensor-163",
+            "tensor-164"
+          ],
+          "outputs": [
+            "tensor-165"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-65",
+          "index": 65,
+          "name": "ADD_65",
+          "type": "ADD",
+          "inputs": [
+            "tensor-165",
+            "tensor-156"
+          ],
+          "outputs": [
+            "tensor-166"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-66",
+          "index": 66,
+          "name": "CONV_2D_66",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-166",
+            "tensor-167",
+            "tensor-168"
+          ],
+          "outputs": [
+            "tensor-169"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-67",
+          "index": 67,
+          "name": "CONV_2D_67",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-169",
+            "tensor-170",
+            "tensor-171"
+          ],
+          "outputs": [
+            "tensor-172"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-68",
+          "index": 68,
+          "name": "CONV_2D_68",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-172",
+            "tensor-173",
+            "tensor-174"
+          ],
+          "outputs": [
+            "tensor-175"
+          ],
+          "options": {
+            "padding": "SAME",
+            "strideH": 1,
+            "strideW": 1,
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-69",
+          "index": 69,
+          "name": "ADD_69",
+          "type": "ADD",
+          "inputs": [
+            "tensor-175",
+            "tensor-166"
+          ],
+          "outputs": [
+            "tensor-176"
+          ],
+          "options": {
+            "fusedActivation": "RELU"
+          }
+        },
+        {
+          "id": "op-70",
+          "index": 70,
+          "name": "AVERAGE_POOL_2D_70",
+          "type": "AVERAGE_POOL_2D",
+          "inputs": [
+            "tensor-176"
+          ],
+          "outputs": [
+            "tensor-177"
+          ],
+          "options": {
+            "padding": "VALID",
+            "strideH": 7,
+            "strideW": 7,
+            "filterHeight": 7,
+            "filterWidth": 7
+          }
+        },
+        {
+          "id": "op-71",
+          "index": 71,
+          "name": "RESHAPE_71",
+          "type": "RESHAPE",
+          "inputs": [
+            "tensor-177"
+          ],
+          "outputs": [
+            "tensor-178"
+          ],
+          "options": {
+            "newShape": [
+              1,
+              2048
+            ]
+          }
+        },
+        {
+          "id": "op-72",
+          "index": 72,
+          "name": "FULLY_CONNECTED_72",
+          "type": "FULLY_CONNECTED",
+          "inputs": [
+            "tensor-178",
+            "tensor-179",
+            "tensor-180"
+          ],
+          "outputs": [
+            "tensor-181"
+          ],
+          "options": {
+            "fusedActivation": "NONE"
+          }
+        },
+        {
+          "id": "op-73",
+          "index": 73,
+          "name": "SOFTMAX_73",
+          "type": "SOFTMAX",
+          "inputs": [
+            "tensor-181"
+          ],
+          "outputs": [
+            "tensor-182"
+          ],
+          "options": {
+            "beta": 1.0
+          }
+        }
+      ],
+      "tensors": [
+        {
+          "id": "tensor-0",
+          "index": 0,
+          "name": "input",
+          "shape": [
+            1,
+            224,
+            224,
+            3
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-1",
+          "index": 1,
+          "name": "conv1/weights",
+          "shape": [
+            64,
+            7,
+            7,
+            3
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 2,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-2",
+          "index": 2,
+          "name": "conv1/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 3,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-3",
+          "index": 3,
+          "name": "conv1/Relu",
+          "shape": [
+            1,
+            112,
+            112,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-0",
+          "consumers": [
+            "op-1"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-4",
+          "index": 4,
+          "name": "pool1/MaxPool",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-1",
+          "consumers": [
+            "op-2",
+            "op-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-5",
+          "index": 5,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv1/weights",
+          "shape": [
+            64,
+            1,
+            1,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 6,
+          "producer": null,
+          "consumers": [
+            "op-2"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-6",
+          "index": 6,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv1/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 7,
+          "producer": null,
+          "consumers": [
+            "op-2"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-7",
+          "index": 7,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-2",
+          "consumers": [
+            "op-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-8",
+          "index": 8,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv2/weights",
+          "shape": [
+            64,
+            3,
+            3,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 9,
+          "producer": null,
+          "consumers": [
+            "op-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-9",
+          "index": 9,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv2/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 10,
+          "producer": null,
+          "consumers": [
+            "op-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-10",
+          "index": 10,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-3",
+          "consumers": [
+            "op-4"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-11",
+          "index": 11,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv3/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 12,
+          "producer": null,
+          "consumers": [
+            "op-4"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-12",
+          "index": 12,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv3/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 13,
+          "producer": null,
+          "consumers": [
+            "op-4"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-13",
+          "index": 13,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-4",
+          "consumers": [
+            "op-6"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-14",
+          "index": 14,
+          "name": "resnet_v1_50/block1/unit_1/shortcut/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 15,
+          "producer": null,
+          "consumers": [
+            "op-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-15",
+          "index": 15,
+          "name": "resnet_v1_50/block1/unit_1/shortcut/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 16,
+          "producer": null,
+          "consumers": [
+            "op-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-16",
+          "index": 16,
+          "name": "resnet_v1_50/block1/unit_1/shortcut/Identity",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-5",
+          "consumers": [
+            "op-6"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-17",
+          "index": 17,
+          "name": "resnet_v1_50/block1/unit_1/bottleneck_v1/add",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-6",
+          "consumers": [
+            "op-7",
+            "op-10"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-18",
+          "index": 18,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv1/weights",
+          "shape": [
+            64,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 19,
+          "producer": null,
+          "consumers": [
+            "op-7"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-19",
+          "index": 19,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv1/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 20,
+          "producer": null,
+          "consumers": [
+            "op-7"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-20",
+          "index": 20,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-7",
+          "consumers": [
+            "op-8"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-21",
+          "index": 21,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv2/weights",
+          "shape": [
+            64,
+            3,
+            3,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 22,
+          "producer": null,
+          "consumers": [
+            "op-8"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-22",
+          "index": 22,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv2/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 23,
+          "producer": null,
+          "consumers": [
+            "op-8"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-23",
+          "index": 23,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-8",
+          "consumers": [
+            "op-9"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-24",
+          "index": 24,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv3/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 25,
+          "producer": null,
+          "consumers": [
+            "op-9"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-25",
+          "index": 25,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv3/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 26,
+          "producer": null,
+          "consumers": [
+            "op-9"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-26",
+          "index": 26,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-9",
+          "consumers": [
+            "op-10"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-27",
+          "index": 27,
+          "name": "resnet_v1_50/block1/unit_2/bottleneck_v1/add",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-10",
+          "consumers": [
+            "op-11",
+            "op-14"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-28",
+          "index": 28,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv1/weights",
+          "shape": [
+            64,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 29,
+          "producer": null,
+          "consumers": [
+            "op-11"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-29",
+          "index": 29,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv1/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 30,
+          "producer": null,
+          "consumers": [
+            "op-11"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-30",
+          "index": 30,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-11",
+          "consumers": [
+            "op-12"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-31",
+          "index": 31,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv2/weights",
+          "shape": [
+            64,
+            3,
+            3,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 32,
+          "producer": null,
+          "consumers": [
+            "op-12"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-32",
+          "index": 32,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv2/bias",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 33,
+          "producer": null,
+          "consumers": [
+            "op-12"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-33",
+          "index": 33,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-12",
+          "consumers": [
+            "op-13"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-34",
+          "index": 34,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv3/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 35,
+          "producer": null,
+          "consumers": [
+            "op-13"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-35",
+          "index": 35,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv3/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 36,
+          "producer": null,
+          "consumers": [
+            "op-13"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-36",
+          "index": 36,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-13",
+          "consumers": [
+            "op-14"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-37",
+          "index": 37,
+          "name": "resnet_v1_50/block1/unit_3/bottleneck_v1/add",
+          "shape": [
+            1,
+            56,
+            56,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-14",
+          "consumers": [
+            "op-15",
+            "op-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-38",
+          "index": 38,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv1/weights",
+          "shape": [
+            128,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 39,
+          "producer": null,
+          "consumers": [
+            "op-15"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-39",
+          "index": 39,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv1/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 40,
+          "producer": null,
+          "consumers": [
+            "op-15"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-40",
+          "index": 40,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            56,
+            56,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-15",
+          "consumers": [
+            "op-16"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-41",
+          "index": 41,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv2/weights",
+          "shape": [
+            128,
+            3,
+            3,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 42,
+          "producer": null,
+          "consumers": [
+            "op-16"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-42",
+          "index": 42,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv2/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 43,
+          "producer": null,
+          "consumers": [
+            "op-16"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-43",
+          "index": 43,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-16",
+          "consumers": [
+            "op-17"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-44",
+          "index": 44,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv3/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 45,
+          "producer": null,
+          "consumers": [
+            "op-17"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-45",
+          "index": 45,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv3/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 46,
+          "producer": null,
+          "consumers": [
+            "op-17"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-46",
+          "index": 46,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-17",
+          "consumers": [
+            "op-19"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-47",
+          "index": 47,
+          "name": "resnet_v1_50/block2/unit_1/shortcut/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 48,
+          "producer": null,
+          "consumers": [
+            "op-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-48",
+          "index": 48,
+          "name": "resnet_v1_50/block2/unit_1/shortcut/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 49,
+          "producer": null,
+          "consumers": [
+            "op-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-49",
+          "index": 49,
+          "name": "resnet_v1_50/block2/unit_1/shortcut/Identity",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-18",
+          "consumers": [
+            "op-19"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-50",
+          "index": 50,
+          "name": "resnet_v1_50/block2/unit_1/bottleneck_v1/add",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-19",
+          "consumers": [
+            "op-20",
+            "op-23"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-51",
+          "index": 51,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv1/weights",
+          "shape": [
+            128,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 52,
+          "producer": null,
+          "consumers": [
+            "op-20"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-52",
+          "index": 52,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv1/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 53,
+          "producer": null,
+          "consumers": [
+            "op-20"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-53",
+          "index": 53,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-20",
+          "consumers": [
+            "op-21"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-54",
+          "index": 54,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv2/weights",
+          "shape": [
+            128,
+            3,
+            3,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 55,
+          "producer": null,
+          "consumers": [
+            "op-21"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-55",
+          "index": 55,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv2/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 56,
+          "producer": null,
+          "consumers": [
+            "op-21"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-56",
+          "index": 56,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-21",
+          "consumers": [
+            "op-22"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-57",
+          "index": 57,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv3/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 58,
+          "producer": null,
+          "consumers": [
+            "op-22"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-58",
+          "index": 58,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv3/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 59,
+          "producer": null,
+          "consumers": [
+            "op-22"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-59",
+          "index": 59,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-22",
+          "consumers": [
+            "op-23"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-60",
+          "index": 60,
+          "name": "resnet_v1_50/block2/unit_2/bottleneck_v1/add",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-23",
+          "consumers": [
+            "op-24",
+            "op-27"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-61",
+          "index": 61,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv1/weights",
+          "shape": [
+            128,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 62,
+          "producer": null,
+          "consumers": [
+            "op-24"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-62",
+          "index": 62,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv1/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 63,
+          "producer": null,
+          "consumers": [
+            "op-24"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-63",
+          "index": 63,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-24",
+          "consumers": [
+            "op-25"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-64",
+          "index": 64,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv2/weights",
+          "shape": [
+            128,
+            3,
+            3,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 65,
+          "producer": null,
+          "consumers": [
+            "op-25"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-65",
+          "index": 65,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv2/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 66,
+          "producer": null,
+          "consumers": [
+            "op-25"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-66",
+          "index": 66,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-25",
+          "consumers": [
+            "op-26"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-67",
+          "index": 67,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv3/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 68,
+          "producer": null,
+          "consumers": [
+            "op-26"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-68",
+          "index": 68,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv3/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 69,
+          "producer": null,
+          "consumers": [
+            "op-26"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-69",
+          "index": 69,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-26",
+          "consumers": [
+            "op-27"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-70",
+          "index": 70,
+          "name": "resnet_v1_50/block2/unit_3/bottleneck_v1/add",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-27",
+          "consumers": [
+            "op-28",
+            "op-31"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-71",
+          "index": 71,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv1/weights",
+          "shape": [
+            128,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 72,
+          "producer": null,
+          "consumers": [
+            "op-28"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-72",
+          "index": 72,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv1/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 73,
+          "producer": null,
+          "consumers": [
+            "op-28"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-73",
+          "index": 73,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-28",
+          "consumers": [
+            "op-29"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-74",
+          "index": 74,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv2/weights",
+          "shape": [
+            128,
+            3,
+            3,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 75,
+          "producer": null,
+          "consumers": [
+            "op-29"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-75",
+          "index": 75,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv2/bias",
+          "shape": [
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 76,
+          "producer": null,
+          "consumers": [
+            "op-29"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-76",
+          "index": 76,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-29",
+          "consumers": [
+            "op-30"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-77",
+          "index": 77,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv3/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            128
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 78,
+          "producer": null,
+          "consumers": [
+            "op-30"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-78",
+          "index": 78,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv3/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 79,
+          "producer": null,
+          "consumers": [
+            "op-30"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-79",
+          "index": 79,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-30",
+          "consumers": [
+            "op-31"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-80",
+          "index": 80,
+          "name": "resnet_v1_50/block2/unit_4/bottleneck_v1/add",
+          "shape": [
+            1,
+            28,
+            28,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-31",
+          "consumers": [
+            "op-32",
+            "op-35"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-81",
+          "index": 81,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 82,
+          "producer": null,
+          "consumers": [
+            "op-32"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-82",
+          "index": 82,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 83,
+          "producer": null,
+          "consumers": [
+            "op-32"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-83",
+          "index": 83,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            28,
+            28,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-32",
+          "consumers": [
+            "op-33"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-84",
+          "index": 84,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 85,
+          "producer": null,
+          "consumers": [
+            "op-33"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-85",
+          "index": 85,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 86,
+          "producer": null,
+          "consumers": [
+            "op-33"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-86",
+          "index": 86,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-33",
+          "consumers": [
+            "op-34"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-87",
+          "index": 87,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 88,
+          "producer": null,
+          "consumers": [
+            "op-34"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-88",
+          "index": 88,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 89,
+          "producer": null,
+          "consumers": [
+            "op-34"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-89",
+          "index": 89,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-34",
+          "consumers": [
+            "op-36"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-90",
+          "index": 90,
+          "name": "resnet_v1_50/block3/unit_1/shortcut/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 91,
+          "producer": null,
+          "consumers": [
+            "op-35"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-91",
+          "index": 91,
+          "name": "resnet_v1_50/block3/unit_1/shortcut/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 92,
+          "producer": null,
+          "consumers": [
+            "op-35"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-92",
+          "index": 92,
+          "name": "resnet_v1_50/block3/unit_1/shortcut/Identity",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-35",
+          "consumers": [
+            "op-36"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-93",
+          "index": 93,
+          "name": "resnet_v1_50/block3/unit_1/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-36",
+          "consumers": [
+            "op-37",
+            "op-40"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-94",
+          "index": 94,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 95,
+          "producer": null,
+          "consumers": [
+            "op-37"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-95",
+          "index": 95,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 96,
+          "producer": null,
+          "consumers": [
+            "op-37"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-96",
+          "index": 96,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-37",
+          "consumers": [
+            "op-38"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-97",
+          "index": 97,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 98,
+          "producer": null,
+          "consumers": [
+            "op-38"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-98",
+          "index": 98,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 99,
+          "producer": null,
+          "consumers": [
+            "op-38"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-99",
+          "index": 99,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-38",
+          "consumers": [
+            "op-39"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-100",
+          "index": 100,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 101,
+          "producer": null,
+          "consumers": [
+            "op-39"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-101",
+          "index": 101,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 102,
+          "producer": null,
+          "consumers": [
+            "op-39"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-102",
+          "index": 102,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-39",
+          "consumers": [
+            "op-40"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-103",
+          "index": 103,
+          "name": "resnet_v1_50/block3/unit_2/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-40",
+          "consumers": [
+            "op-41",
+            "op-44"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-104",
+          "index": 104,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 105,
+          "producer": null,
+          "consumers": [
+            "op-41"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-105",
+          "index": 105,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 106,
+          "producer": null,
+          "consumers": [
+            "op-41"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-106",
+          "index": 106,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-41",
+          "consumers": [
+            "op-42"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-107",
+          "index": 107,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 108,
+          "producer": null,
+          "consumers": [
+            "op-42"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-108",
+          "index": 108,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 109,
+          "producer": null,
+          "consumers": [
+            "op-42"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-109",
+          "index": 109,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-42",
+          "consumers": [
+            "op-43"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-110",
+          "index": 110,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 111,
+          "producer": null,
+          "consumers": [
+            "op-43"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-111",
+          "index": 111,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 112,
+          "producer": null,
+          "consumers": [
+            "op-43"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-112",
+          "index": 112,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-43",
+          "consumers": [
+            "op-44"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-113",
+          "index": 113,
+          "name": "resnet_v1_50/block3/unit_3/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-44",
+          "consumers": [
+            "op-45",
+            "op-48"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-114",
+          "index": 114,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 115,
+          "producer": null,
+          "consumers": [
+            "op-45"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-115",
+          "index": 115,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 116,
+          "producer": null,
+          "consumers": [
+            "op-45"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-116",
+          "index": 116,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-45",
+          "consumers": [
+            "op-46"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-117",
+          "index": 117,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 118,
+          "producer": null,
+          "consumers": [
+            "op-46"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-118",
+          "index": 118,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 119,
+          "producer": null,
+          "consumers": [
+            "op-46"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-119",
+          "index": 119,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-46",
+          "consumers": [
+            "op-47"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-120",
+          "index": 120,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 121,
+          "producer": null,
+          "consumers": [
+            "op-47"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-121",
+          "index": 121,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 122,
+          "producer": null,
+          "consumers": [
+            "op-47"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-122",
+          "index": 122,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-47",
+          "consumers": [
+            "op-48"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-123",
+          "index": 123,
+          "name": "resnet_v1_50/block3/unit_4/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-48",
+          "consumers": [
+            "op-49",
+            "op-52"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-124",
+          "index": 124,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 125,
+          "producer": null,
+          "consumers": [
+            "op-49"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-125",
+          "index": 125,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 126,
+          "producer": null,
+          "consumers": [
+            "op-49"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-126",
+          "index": 126,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-49",
+          "consumers": [
+            "op-50"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-127",
+          "index": 127,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 128,
+          "producer": null,
+          "consumers": [
+            "op-50"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-128",
+          "index": 128,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 129,
+          "producer": null,
+          "consumers": [
+            "op-50"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-129",
+          "index": 129,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-50",
+          "consumers": [
+            "op-51"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-130",
+          "index": 130,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 131,
+          "producer": null,
+          "consumers": [
+            "op-51"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-131",
+          "index": 131,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 132,
+          "producer": null,
+          "consumers": [
+            "op-51"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-132",
+          "index": 132,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-51",
+          "consumers": [
+            "op-52"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-133",
+          "index": 133,
+          "name": "resnet_v1_50/block3/unit_5/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-52",
+          "consumers": [
+            "op-53",
+            "op-56"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-134",
+          "index": 134,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv1/weights",
+          "shape": [
+            256,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 135,
+          "producer": null,
+          "consumers": [
+            "op-53"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-135",
+          "index": 135,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv1/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 136,
+          "producer": null,
+          "consumers": [
+            "op-53"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-136",
+          "index": 136,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-53",
+          "consumers": [
+            "op-54"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-137",
+          "index": 137,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv2/weights",
+          "shape": [
+            256,
+            3,
+            3,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 138,
+          "producer": null,
+          "consumers": [
+            "op-54"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-138",
+          "index": 138,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv2/bias",
+          "shape": [
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 139,
+          "producer": null,
+          "consumers": [
+            "op-54"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-139",
+          "index": 139,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-54",
+          "consumers": [
+            "op-55"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-140",
+          "index": 140,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv3/weights",
+          "shape": [
+            1024,
+            1,
+            1,
+            256
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 141,
+          "producer": null,
+          "consumers": [
+            "op-55"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-141",
+          "index": 141,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv3/bias",
+          "shape": [
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 142,
+          "producer": null,
+          "consumers": [
+            "op-55"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-142",
+          "index": 142,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-55",
+          "consumers": [
+            "op-56"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-143",
+          "index": 143,
+          "name": "resnet_v1_50/block3/unit_6/bottleneck_v1/add",
+          "shape": [
+            1,
+            14,
+            14,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-56",
+          "consumers": [
+            "op-57",
+            "op-60"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-144",
+          "index": 144,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv1/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 145,
+          "producer": null,
+          "consumers": [
+            "op-57"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-145",
+          "index": 145,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv1/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 146,
+          "producer": null,
+          "consumers": [
+            "op-57"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-146",
+          "index": 146,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            14,
+            14,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-57",
+          "consumers": [
+            "op-58"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-147",
+          "index": 147,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv2/weights",
+          "shape": [
+            512,
+            3,
+            3,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 148,
+          "producer": null,
+          "consumers": [
+            "op-58"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-148",
+          "index": 148,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv2/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 149,
+          "producer": null,
+          "consumers": [
+            "op-58"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-149",
+          "index": 149,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            7,
+            7,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-58",
+          "consumers": [
+            "op-59"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-150",
+          "index": 150,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv3/weights",
+          "shape": [
+            2048,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 151,
+          "producer": null,
+          "consumers": [
+            "op-59"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-151",
+          "index": 151,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv3/bias",
+          "shape": [
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 152,
+          "producer": null,
+          "consumers": [
+            "op-59"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-152",
+          "index": 152,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-59",
+          "consumers": [
+            "op-61"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-153",
+          "index": 153,
+          "name": "resnet_v1_50/block4/unit_1/shortcut/weights",
+          "shape": [
+            2048,
+            1,
+            1,
+            1024
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 154,
+          "producer": null,
+          "consumers": [
+            "op-60"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-154",
+          "index": 154,
+          "name": "resnet_v1_50/block4/unit_1/shortcut/bias",
+          "shape": [
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 155,
+          "producer": null,
+          "consumers": [
+            "op-60"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-155",
+          "index": 155,
+          "name": "resnet_v1_50/block4/unit_1/shortcut/Identity",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-60",
+          "consumers": [
+            "op-61"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-156",
+          "index": 156,
+          "name": "resnet_v1_50/block4/unit_1/bottleneck_v1/add",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-61",
+          "consumers": [
+            "op-62",
+            "op-65"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-157",
+          "index": 157,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv1/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 158,
+          "producer": null,
+          "consumers": [
+            "op-62"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-158",
+          "index": 158,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv1/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 159,
+          "producer": null,
+          "consumers": [
+            "op-62"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-159",
+          "index": 159,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            7,
+            7,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-62",
+          "consumers": [
+            "op-63"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-160",
+          "index": 160,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv2/weights",
+          "shape": [
+            512,
+            3,
+            3,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 161,
+          "producer": null,
+          "consumers": [
+            "op-63"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-161",
+          "index": 161,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv2/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 162,
+          "producer": null,
+          "consumers": [
+            "op-63"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-162",
+          "index": 162,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            7,
+            7,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-63",
+          "consumers": [
+            "op-64"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-163",
+          "index": 163,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv3/weights",
+          "shape": [
+            2048,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 164,
+          "producer": null,
+          "consumers": [
+            "op-64"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-164",
+          "index": 164,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv3/bias",
+          "shape": [
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 165,
+          "producer": null,
+          "consumers": [
+            "op-64"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-165",
+          "index": 165,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-64",
+          "consumers": [
+            "op-65"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-166",
+          "index": 166,
+          "name": "resnet_v1_50/block4/unit_2/bottleneck_v1/add",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-65",
+          "consumers": [
+            "op-66",
+            "op-69"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-167",
+          "index": 167,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv1/weights",
+          "shape": [
+            512,
+            1,
+            1,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 168,
+          "producer": null,
+          "consumers": [
+            "op-66"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-168",
+          "index": 168,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv1/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 169,
+          "producer": null,
+          "consumers": [
+            "op-66"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-169",
+          "index": 169,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv1/Relu",
+          "shape": [
+            1,
+            7,
+            7,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-66",
+          "consumers": [
+            "op-67"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-170",
+          "index": 170,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv2/weights",
+          "shape": [
+            512,
+            3,
+            3,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 171,
+          "producer": null,
+          "consumers": [
+            "op-67"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-171",
+          "index": 171,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv2/bias",
+          "shape": [
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 172,
+          "producer": null,
+          "consumers": [
+            "op-67"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-172",
+          "index": 172,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv2/Relu",
+          "shape": [
+            1,
+            7,
+            7,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-67",
+          "consumers": [
+            "op-68"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-173",
+          "index": 173,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv3/weights",
+          "shape": [
+            2048,
+            1,
+            1,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 174,
+          "producer": null,
+          "consumers": [
+            "op-68"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-174",
+          "index": 174,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv3/bias",
+          "shape": [
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 175,
+          "producer": null,
+          "consumers": [
+            "op-68"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-175",
+          "index": 175,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/conv3/linear",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-68",
+          "consumers": [
+            "op-69"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-176",
+          "index": 176,
+          "name": "resnet_v1_50/block4/unit_3/bottleneck_v1/add",
+          "shape": [
+            1,
+            7,
+            7,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-69",
+          "consumers": [
+            "op-70"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-177",
+          "index": 177,
+          "name": "resnet_v1_50/pool5",
+          "shape": [
+            1,
+            1,
+            1,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-70",
+          "consumers": [
+            "op-71"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-178",
+          "index": 178,
+          "name": "resnet_v1_50/pool5/squeezed",
+          "shape": [
+            1,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-71",
+          "consumers": [
+            "op-72"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-179",
+          "index": 179,
+          "name": "resnet_v1_50/logits/weights",
+          "shape": [
+            1000,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 180,
+          "producer": null,
+          "consumers": [
+            "op-72"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-180",
+          "index": 180,
+          "name": "resnet_v1_50/logits/bias",
+          "shape": [
+            1000
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 181,
+          "producer": null,
+          "consumers": [
+            "op-72"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-181",
+          "index": 181,
+          "name": "resnet_v1_50/logits/BiasAdd",
+          "shape": [
+            1,
+            1000
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-72",
+          "consumers": [
+            "op-73"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "tensor-182",
+          "index": 182,
+          "name": "output_score",
+          "shape": [
+            1,
+            1000
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "producer": "op-73",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+import type { GraphData, ProjectInfo } from '../types/graph';
+
+const BASE = '/api';
+
+async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(BASE + url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health(): Promise<{ status: string }> {
+    return request('/health');
+  },
+
+  openProject(path: string): Promise<ProjectInfo> {
+    return request('/project/open', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
+    });
+  },
+
+  loadGraph(path: string): Promise<{ data: GraphData; path: string; validationErrors: string[] }> {
+    return request('/graph/load', {
+      method: 'POST',
+      body: JSON.stringify({ path }),
+    });
+  },
+
+  listJsonFiles(dirPath: string): Promise<{ files: string[] }> {
+    return request(`/project/list-json?dir_path=${encodeURIComponent(dirPath)}`);
+  },
+};

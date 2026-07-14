@@ -1,0 +1,73 @@
+import { memo } from 'react';
+import { Handle, Position, type NodeProps } from '@xyflow/react';
+import { getOpColor, formatShape } from '../../types/graph';
+
+export interface OpNodeData {
+  opId: string;
+  index: number;
+  type: string;
+  name: string;
+  inputShapes: number[][];
+  outputShapes: number[][];
+  isInput: boolean;
+  isOutput: boolean;
+  dimmed: boolean;
+  highlighted: boolean;
+  selected: boolean;
+}
+
+function OperationNode({ data }: NodeProps) {
+  const d = data as OpNodeData;
+  const color = getOpColor(d.type);
+
+  const firstInShape = d.inputShapes.find((s) => s && s.length > 0);
+  const firstOutShape = d.outputShapes.find((s) => s && s.length > 0);
+
+  let cls = 'op-node';
+  if (d.selected) cls += ' op-node--selected';
+  else if (d.highlighted) cls += ' op-node--highlighted';
+  else if (d.dimmed) cls += ' op-node--dimmed';
+  if (d.isInput) cls += ' op-node--input';
+  if (d.isOutput) cls += ' op-node--output';
+
+  return (
+    <div className={cls} style={{ position: 'relative' }}>
+      {d.isInput && <div className="op-node__io-badge op-node__io-badge--input">IN</div>}
+      {d.isOutput && <div className="op-node__io-badge op-node__io-badge--output">OUT</div>}
+
+      <Handle type="target" position={Position.Top} style={{ opacity: 0.6 }} />
+
+      <div className="op-node__header">
+        <div className="op-node__color-bar" style={{ background: color }} />
+        <div>
+          <div className="op-node__index">#{d.index}</div>
+          <div className="op-node__type" title={d.name}>{d.type}</div>
+        </div>
+      </div>
+
+      {(firstInShape || firstOutShape) && (
+        <div className="op-node__body">
+          <div className="op-node__shapes">
+            {firstInShape && (
+              <span title={`Input shape: [${firstInShape.join(', ')}]`}>
+                {formatShape(firstInShape)}
+              </span>
+            )}
+            {firstInShape && firstOutShape && (
+              <span className="op-node__shape-arrow">→</span>
+            )}
+            {firstOutShape && (
+              <span title={`Output shape: [${firstOutShape.join(', ')}]`}>
+                {formatShape(firstOutShape)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      <Handle type="source" position={Position.Bottom} style={{ opacity: 0.6 }} />
+    </div>
+  );
+}
+
+export default memo(OperationNode);
