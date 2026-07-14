@@ -38,9 +38,9 @@
   --node-fc:        #a855f7;
   --node-default:   #4b5563;
 
-  --edge-default:   #cbd5e1;
-  --edge-hover:     #087ea4;
-  --edge-highlight: #f59e0b;
+  --edge-default:   #334155;
+  --edge-hover:     #0f172a;
+  --edge-highlight: #d97706;
 
   /* Sizing */
   --sidebar-width:  220px;
@@ -311,8 +311,8 @@ input, textarea {
 ───────────────────────────────────────────────────────────────────── */
 .app-detail {
   grid-area: detail;
-  background: var(--bg-sidebar);
-  border-left: 1px solid var(--border);
+  background: #0f172a;
+  border-left: 1px solid #334155;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -326,8 +326,8 @@ input, textarea {
 
 .detail-panel__tabs {
   display: flex;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
+  border-bottom: 1px solid #334155;
+  background: #111827;
   flex-shrink: 0;
 }
 
@@ -335,25 +335,26 @@ input, textarea {
   flex: 1;
   padding: 8px 4px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: center;
-  color: var(--text-secondary);
+  color: #cbd5e1;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   transition: color var(--transition), border-color var(--transition);
 }
 
-.detail-tab:hover { color: var(--text-primary); }
+.detail-tab:hover { color: #f8fafc; }
 
 .detail-tab--active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: #ffffff;
+  border-bottom-color: #38bdf8;
 }
 
 .detail-panel__content {
   flex: 1;
   overflow-y: auto;
   padding: 12px;
+  color: #f8fafc;
 }
 
 .detail-panel__empty {
@@ -363,7 +364,7 @@ input, textarea {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: var(--text-muted);
+  color: #cbd5e1;
   text-align: center;
   padding: 24px;
 }
@@ -382,10 +383,10 @@ input, textarea {
 
 .info-section__title {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: #93c5fd;
   margin-bottom: 8px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border-subtle);
@@ -399,22 +400,22 @@ input, textarea {
 }
 
 .info-row__label {
-  color: var(--text-secondary);
+  color: #cbd5e1;
   width: 90px;
   flex-shrink: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .info-row__value {
-  color: var(--text-primary);
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 11px;
   word-break: break-all;
   flex: 1;
 }
 
-.info-row__value--accent { color: var(--accent); }
-.info-row__value--muted { color: var(--text-muted); }
+.info-row__value--accent { color: #38bdf8; }
+.info-row__value--muted { color: #94a3b8; }
 
 .tensor-chip {
   display: inline-flex;
@@ -422,9 +423,9 @@ input, textarea {
   gap: 4px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  background: #111827;
+  border: 1px solid #334155;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 11px;
   cursor: pointer;
@@ -433,9 +434,9 @@ input, textarea {
 }
 
 .tensor-chip:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-dim);
+  border-color: #38bdf8;
+  color: #f8fafc;
+  background: #1e293b;
 }
 
 .tensor-chip--constant {
@@ -448,9 +449,9 @@ input, textarea {
   gap: 4px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  background: #111827;
+  border: 1px solid #334155;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 11px;
   cursor: pointer;
@@ -459,9 +460,9 @@ input, textarea {
 }
 
 .op-chip:hover {
-  border-color: var(--node-conv);
-  color: var(--node-conv);
-  background: rgba(59,130,246,0.12);
+  border-color: #38bdf8;
+  color: #f8fafc;
+  background: #1e293b;
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -761,6 +762,14 @@ input, textarea {
   position: relative;
 }
 
+.graph-canvas--high-contrast .react-flow__background {
+  background: #f8fafc;
+}
+
+.graph-canvas--high-contrast .react-flow__controls {
+  border-color: #0f172a;
+}
+
 .react-flow__background {
   background: #0a0e13;
 }
@@ -796,6 +805,18 @@ input, textarea {
 .op-node--selected {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), var(--shadow-md);
+}
+
+.op-node--high-contrast {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2), var(--shadow-md);
+}
+
+.op-node--high-contrast .op-node__type {
+  color: #111827;
+}
+
+.op-node--high-contrast .op-node__body {
+  color: #111827;
 }
 
 .op-node--highlighted {
@@ -912,6 +933,19 @@ input, textarea {
 .tensor-node--selected {
   box-shadow: 0 0 0 2px var(--success), var(--shadow-md);
   background: #d1fae5;
+}
+
+.tensor-node--high-contrast {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.2), var(--shadow-sm);
+}
+
+.tensor-node--high-contrast .tensor-node__name {
+  color: #111827;
+}
+
+.tensor-node--high-contrast .tensor-node__shape {
+  color: #0f172a;
+  font-weight: 600;
 }
 
 .tensor-node--highlighted {

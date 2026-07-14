@@ -1,8 +1,10 @@
 import { memo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { getOpColor, formatShape } from '../../types/graph';
+import { useGraphStore } from '../../stores/graphStore';
 
 export interface OpNodeData {
+  [key: string]: unknown;
   opId: string;
   index: number;
   type: string;
@@ -19,6 +21,7 @@ export interface OpNodeData {
 function OperationNode({ data }: NodeProps) {
   const d = data as OpNodeData;
   const color = getOpColor(d.type);
+  const highContrastColors = useGraphStore((s) => s.highContrastColors);
 
   const firstInShape = d.inputShapes.find((s) => s && s.length > 0);
   const firstOutShape = d.outputShapes.find((s) => s && s.length > 0);
@@ -29,9 +32,17 @@ function OperationNode({ data }: NodeProps) {
   else if (d.dimmed) cls += ' op-node--dimmed';
   if (d.isInput) cls += ' op-node--input';
   if (d.isOutput) cls += ' op-node--output';
+  if (highContrastColors) cls += ' op-node--high-contrast';
+
+  const nodeStyle = highContrastColors
+    ? {
+        backgroundColor: `${color}18`,
+        borderColor: color,
+      }
+    : undefined;
 
   return (
-    <div className={cls} style={{ position: 'relative' }}>
+    <div className={cls} style={{ position: 'relative', ...nodeStyle }}>
       {d.isInput && <div className="op-node__io-badge op-node__io-badge--input">IN</div>}
       {d.isOutput && <div className="op-node__io-badge op-node__io-badge--output">OUT</div>}
 

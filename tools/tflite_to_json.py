@@ -519,11 +519,11 @@ class TFLiteParser:
             # field 6: sparsity (SparsityParameters)
             # field 7: shape_signature (vector of int32)
 
-            name = self._get_string(t_offset, 0) or ""
+            name = self._get_string(t_offset, 3) or ""
             dtype_code = self._get_scalar_i8(t_offset, 1)
             dtype = DTYPE_MAP.get(dtype_code or 0, f"TYPE_{dtype_code}")
             buffer_idx = self._get_scalar_u32(t_offset, 2) or 0
-            shape = self._get_vector_of_i32(t_offset, 3)
+            shape = self._get_vector_of_i32(t_offset, 0)
             is_variable = self._get_scalar_bool(t_offset, 5)
             quant = self._parse_quantization(t_offset)
 
@@ -629,15 +629,17 @@ class TFLiteParser:
 
     def _parse_builtin_options(self, op_offset, op_type: str) -> dict:
         """Parse common builtin options. Returns a dict of options."""
-        # field 4: builtin_options_type
-        # field 3: builtin_options (inline union - the actual options table)
-        opts_type_fo = self._get_field_offset(op_offset, 4)
-        opts_fo = self._get_field_offset(op_offset, 3)
+        # field 3: builtin_options_type
+        # field 4: builtin_options (inline union - the actual options table)
+        opts_type_fo = self._get_field_offset(op_offset, 3)
+        opts_fo = self._get_field_offset(op_offset, 4)
 
         if opts_type_fo is None or opts_fo is None:
             return {}
 
         opts_type = _read_u8(self.buf, opts_type_fo)
+        if opts_type == 0:
+            return {}
 
         try:
             ref = _read_u32(self.buf, opts_fo)

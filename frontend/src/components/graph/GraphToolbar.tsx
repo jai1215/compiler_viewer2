@@ -39,8 +39,11 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
   const toggleConstantTensors = useGraphStore((s) => s.toggleConstantTensors);
   const orthogonalEdges = useGraphStore((s) => s.orthogonalEdges);
   const toggleOrthogonalEdges = useGraphStore((s) => s.toggleOrthogonalEdges);
-  const edgeThickness = useGraphStore((s) => s.edgeThickness);
-  const setEdgeThickness = useGraphStore((s) => s.setEdgeThickness);
+  const autoFitView = useGraphStore((s) => s.autoFitView);
+  const toggleAutoFitView = useGraphStore((s) => s.toggleAutoFitView);
+  const highContrastColors = useGraphStore((s) => s.highContrastColors);
+  const toggleHighContrastColors = useGraphStore((s) => s.toggleHighContrastColors);
+
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -146,6 +149,14 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
               <input type="checkbox" checked={orthogonalEdges} onChange={toggleOrthogonalEdges} />
               Orthogonal Edges
             </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer' }}>
+              <input type="checkbox" checked={autoFitView} onChange={toggleAutoFitView} />
+              Auto Fit on Click
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer' }}>
+              <input type="checkbox" checked={highContrastColors} onChange={toggleHighContrastColors} />
+              High Contrast Colors
+            </label>
             
             <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginTop: 8, marginBottom: 2, textTransform: 'uppercase' }}>Nodes & Edges</div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer' }}>
@@ -158,22 +169,6 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
                 Show Constants
               </label>
             )}
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-primary)' }}>
-                <span>Edge Thickness</span>
-                <span style={{ color: 'var(--text-muted)' }}>{edgeThickness.toFixed(1)}</span>
-              </div>
-              <input 
-                type="range" 
-                min="0.5" 
-                max="5" 
-                step="0.1" 
-                value={edgeThickness} 
-                onChange={(e) => setEdgeThickness(parseFloat(e.target.value))}
-                style={{ width: '100%', cursor: 'pointer' }}
-              />
-            </div>
           </div>
         )}
       </div>

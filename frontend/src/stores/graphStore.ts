@@ -23,7 +23,8 @@ interface GraphState {
   showTensorsAsNodes: boolean;
   showConstantTensors: boolean;
   orthogonalEdges: boolean;
-  edgeThickness: number;
+  autoFitView: boolean;
+  highContrastColors: boolean;
   locateTrigger: number;
 
   // Actions
@@ -40,7 +41,8 @@ interface GraphState {
   toggleTensorsAsNodes: () => void;
   toggleConstantTensors: () => void;
   toggleOrthogonalEdges: () => void;
-  setEdgeThickness: (v: number) => void;
+  toggleAutoFitView: () => void;
+  toggleHighContrastColors: () => void;
   triggerLocate: () => void;
   setActiveSubgraph: (idx: number) => void;
 
@@ -65,8 +67,9 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   opTypeFilter: [],
   showTensorsAsNodes: false,
   showConstantTensors: false,
-  orthogonalEdges: true,
-  edgeThickness: 1.5,
+  orthogonalEdges: false,
+  autoFitView: true,
+  highContrastColors: false,
   locateTrigger: 0,
 
   setGraphData: (data, path) =>
@@ -100,7 +103,8 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   toggleTensorsAsNodes: () => set((state) => ({ showTensorsAsNodes: !state.showTensorsAsNodes })),
   toggleConstantTensors: () => set((state) => ({ showConstantTensors: !state.showConstantTensors })),
   toggleOrthogonalEdges: () => set((state) => ({ orthogonalEdges: !state.orthogonalEdges })),
-  setEdgeThickness: (v) => set({ edgeThickness: v }),
+  toggleAutoFitView: () => set((state) => ({ autoFitView: !state.autoFitView })),
+  toggleHighContrastColors: () => set((state) => ({ highContrastColors: !state.highContrastColors })),
   triggerLocate: () => set((state) => ({ locateTrigger: state.locateTrigger + 1 })),
   setActiveSubgraph: (idx) => set({ activeSubgraphIndex: idx }),
 

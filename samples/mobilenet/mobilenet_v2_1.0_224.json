@@ -1,0 +1,5241 @@
+{
+  "schemaVersion": "1.0",
+  "model": {
+    "name": "TOCO Converted.",
+    "format": "TFLite",
+    "flatbufferVersion": 3
+  },
+  "subgraphs": [
+    {
+      "id": "subgraph-0",
+      "name": "subgraph_0",
+      "inputs": [
+        "tensor-173"
+      ],
+      "outputs": [
+        "tensor-62"
+      ],
+      "operations": [
+        {
+          "id": "op-0",
+          "index": 0,
+          "name": "CONV_2D_0",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-173",
+            "tensor-49",
+            "tensor-53"
+          ],
+          "outputs": [
+            "tensor-54"
+          ],
+          "options": {
+            "strideW": 2,
+            "strideH": 2,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-1",
+          "index": 1,
+          "name": "DEPTHWISE_CONV_2D_1",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-54",
+            "tensor-31",
+            "tensor-64"
+          ],
+          "outputs": [
+            "tensor-63"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-2",
+          "index": 2,
+          "name": "CONV_2D_2",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-63",
+            "tensor-16",
+            "tensor-66"
+          ],
+          "outputs": [
+            "tensor-65"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-3",
+          "index": 3,
+          "name": "CONV_2D_3",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-65",
+            "tensor-15",
+            "tensor-69"
+          ],
+          "outputs": [
+            "tensor-70"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-4",
+          "index": 4,
+          "name": "DEPTHWISE_CONV_2D_4",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-70",
+            "tensor-52",
+            "tensor-68"
+          ],
+          "outputs": [
+            "tensor-67"
+          ],
+          "options": {
+            "strideW": 2,
+            "strideH": 2,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-5",
+          "index": 5,
+          "name": "CONV_2D_5",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-67",
+            "tensor-47",
+            "tensor-72"
+          ],
+          "outputs": [
+            "tensor-71"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-6",
+          "index": 6,
+          "name": "CONV_2D_6",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-71",
+            "tensor-41",
+            "tensor-122"
+          ],
+          "outputs": [
+            "tensor-123"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-7",
+          "index": 7,
+          "name": "DEPTHWISE_CONV_2D_7",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-123",
+            "tensor-6",
+            "tensor-121"
+          ],
+          "outputs": [
+            "tensor-120"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-8",
+          "index": 8,
+          "name": "CONV_2D_8",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-120",
+            "tensor-5",
+            "tensor-125"
+          ],
+          "outputs": [
+            "tensor-124"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-9",
+          "index": 9,
+          "name": "ADD_9",
+          "type": "ADD",
+          "inputs": [
+            "tensor-124",
+            "tensor-71"
+          ],
+          "outputs": [
+            "tensor-119"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-10",
+          "index": 10,
+          "name": "CONV_2D_10",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-119",
+            "tensor-39",
+            "tensor-128"
+          ],
+          "outputs": [
+            "tensor-129"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-11",
+          "index": 11,
+          "name": "DEPTHWISE_CONV_2D_11",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-129",
+            "tensor-23",
+            "tensor-127"
+          ],
+          "outputs": [
+            "tensor-126"
+          ],
+          "options": {
+            "strideW": 2,
+            "strideH": 2,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-12",
+          "index": 12,
+          "name": "CONV_2D_12",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-126",
+            "tensor-12",
+            "tensor-131"
+          ],
+          "outputs": [
+            "tensor-130"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-13",
+          "index": 13,
+          "name": "CONV_2D_13",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-130",
+            "tensor-29",
+            "tensor-135"
+          ],
+          "outputs": [
+            "tensor-136"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-14",
+          "index": 14,
+          "name": "DEPTHWISE_CONV_2D_14",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-136",
+            "tensor-25",
+            "tensor-134"
+          ],
+          "outputs": [
+            "tensor-133"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-15",
+          "index": 15,
+          "name": "CONV_2D_15",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-133",
+            "tensor-18",
+            "tensor-138"
+          ],
+          "outputs": [
+            "tensor-137"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-16",
+          "index": 16,
+          "name": "ADD_16",
+          "type": "ADD",
+          "inputs": [
+            "tensor-137",
+            "tensor-130"
+          ],
+          "outputs": [
+            "tensor-132"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-17",
+          "index": 17,
+          "name": "CONV_2D_17",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-132",
+            "tensor-33",
+            "tensor-142"
+          ],
+          "outputs": [
+            "tensor-143"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-18",
+          "index": 18,
+          "name": "DEPTHWISE_CONV_2D_18",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-143",
+            "tensor-1",
+            "tensor-141"
+          ],
+          "outputs": [
+            "tensor-140"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-19",
+          "index": 19,
+          "name": "CONV_2D_19",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-140",
+            "tensor-22",
+            "tensor-145"
+          ],
+          "outputs": [
+            "tensor-144"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-20",
+          "index": 20,
+          "name": "ADD_20",
+          "type": "ADD",
+          "inputs": [
+            "tensor-144",
+            "tensor-132"
+          ],
+          "outputs": [
+            "tensor-139"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-21",
+          "index": 21,
+          "name": "CONV_2D_21",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-139",
+            "tensor-28",
+            "tensor-148"
+          ],
+          "outputs": [
+            "tensor-149"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-22",
+          "index": 22,
+          "name": "DEPTHWISE_CONV_2D_22",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-149",
+            "tensor-14",
+            "tensor-147"
+          ],
+          "outputs": [
+            "tensor-146"
+          ],
+          "options": {
+            "strideW": 2,
+            "strideH": 2,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-23",
+          "index": 23,
+          "name": "CONV_2D_23",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-146",
+            "tensor-30",
+            "tensor-151"
+          ],
+          "outputs": [
+            "tensor-150"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-24",
+          "index": 24,
+          "name": "CONV_2D_24",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-150",
+            "tensor-2",
+            "tensor-155"
+          ],
+          "outputs": [
+            "tensor-156"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-25",
+          "index": 25,
+          "name": "DEPTHWISE_CONV_2D_25",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-156",
+            "tensor-38",
+            "tensor-154"
+          ],
+          "outputs": [
+            "tensor-153"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-26",
+          "index": 26,
+          "name": "CONV_2D_26",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-153",
+            "tensor-11",
+            "tensor-158"
+          ],
+          "outputs": [
+            "tensor-157"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-27",
+          "index": 27,
+          "name": "ADD_27",
+          "type": "ADD",
+          "inputs": [
+            "tensor-157",
+            "tensor-150"
+          ],
+          "outputs": [
+            "tensor-152"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-28",
+          "index": 28,
+          "name": "CONV_2D_28",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-152",
+            "tensor-36",
+            "tensor-162"
+          ],
+          "outputs": [
+            "tensor-163"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-29",
+          "index": 29,
+          "name": "DEPTHWISE_CONV_2D_29",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-163",
+            "tensor-10",
+            "tensor-161"
+          ],
+          "outputs": [
+            "tensor-160"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-30",
+          "index": 30,
+          "name": "CONV_2D_30",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-160",
+            "tensor-20",
+            "tensor-165"
+          ],
+          "outputs": [
+            "tensor-164"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-31",
+          "index": 31,
+          "name": "ADD_31",
+          "type": "ADD",
+          "inputs": [
+            "tensor-164",
+            "tensor-152"
+          ],
+          "outputs": [
+            "tensor-159"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-32",
+          "index": 32,
+          "name": "CONV_2D_32",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-159",
+            "tensor-27",
+            "tensor-169"
+          ],
+          "outputs": [
+            "tensor-170"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-33",
+          "index": 33,
+          "name": "DEPTHWISE_CONV_2D_33",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-170",
+            "tensor-7",
+            "tensor-168"
+          ],
+          "outputs": [
+            "tensor-167"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-34",
+          "index": 34,
+          "name": "CONV_2D_34",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-167",
+            "tensor-51",
+            "tensor-172"
+          ],
+          "outputs": [
+            "tensor-171"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-35",
+          "index": 35,
+          "name": "ADD_35",
+          "type": "ADD",
+          "inputs": [
+            "tensor-171",
+            "tensor-159"
+          ],
+          "outputs": [
+            "tensor-166"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-36",
+          "index": 36,
+          "name": "CONV_2D_36",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-166",
+            "tensor-17",
+            "tensor-75"
+          ],
+          "outputs": [
+            "tensor-76"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-37",
+          "index": 37,
+          "name": "DEPTHWISE_CONV_2D_37",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-76",
+            "tensor-19",
+            "tensor-74"
+          ],
+          "outputs": [
+            "tensor-73"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-38",
+          "index": 38,
+          "name": "CONV_2D_38",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-73",
+            "tensor-34",
+            "tensor-78"
+          ],
+          "outputs": [
+            "tensor-77"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-39",
+          "index": 39,
+          "name": "CONV_2D_39",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-77",
+            "tensor-13",
+            "tensor-82"
+          ],
+          "outputs": [
+            "tensor-83"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-40",
+          "index": 40,
+          "name": "DEPTHWISE_CONV_2D_40",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-83",
+            "tensor-48",
+            "tensor-81"
+          ],
+          "outputs": [
+            "tensor-80"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-41",
+          "index": 41,
+          "name": "CONV_2D_41",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-80",
+            "tensor-3",
+            "tensor-85"
+          ],
+          "outputs": [
+            "tensor-84"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-42",
+          "index": 42,
+          "name": "ADD_42",
+          "type": "ADD",
+          "inputs": [
+            "tensor-84",
+            "tensor-77"
+          ],
+          "outputs": [
+            "tensor-79"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-43",
+          "index": 43,
+          "name": "CONV_2D_43",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-79",
+            "tensor-43",
+            "tensor-89"
+          ],
+          "outputs": [
+            "tensor-90"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-44",
+          "index": 44,
+          "name": "DEPTHWISE_CONV_2D_44",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-90",
+            "tensor-24",
+            "tensor-88"
+          ],
+          "outputs": [
+            "tensor-87"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-45",
+          "index": 45,
+          "name": "CONV_2D_45",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-87",
+            "tensor-42",
+            "tensor-92"
+          ],
+          "outputs": [
+            "tensor-91"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-46",
+          "index": 46,
+          "name": "ADD_46",
+          "type": "ADD",
+          "inputs": [
+            "tensor-91",
+            "tensor-79"
+          ],
+          "outputs": [
+            "tensor-86"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-47",
+          "index": 47,
+          "name": "CONV_2D_47",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-86",
+            "tensor-4",
+            "tensor-95"
+          ],
+          "outputs": [
+            "tensor-96"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-48",
+          "index": 48,
+          "name": "DEPTHWISE_CONV_2D_48",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-96",
+            "tensor-45",
+            "tensor-94"
+          ],
+          "outputs": [
+            "tensor-93"
+          ],
+          "options": {
+            "strideW": 2,
+            "strideH": 2,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-49",
+          "index": 49,
+          "name": "CONV_2D_49",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-93",
+            "tensor-32",
+            "tensor-98"
+          ],
+          "outputs": [
+            "tensor-97"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-50",
+          "index": 50,
+          "name": "CONV_2D_50",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-97",
+            "tensor-21",
+            "tensor-102"
+          ],
+          "outputs": [
+            "tensor-103"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-51",
+          "index": 51,
+          "name": "DEPTHWISE_CONV_2D_51",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-103",
+            "tensor-37",
+            "tensor-101"
+          ],
+          "outputs": [
+            "tensor-100"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-52",
+          "index": 52,
+          "name": "CONV_2D_52",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-100",
+            "tensor-50",
+            "tensor-105"
+          ],
+          "outputs": [
+            "tensor-104"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-53",
+          "index": 53,
+          "name": "ADD_53",
+          "type": "ADD",
+          "inputs": [
+            "tensor-104",
+            "tensor-97"
+          ],
+          "outputs": [
+            "tensor-99"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-54",
+          "index": 54,
+          "name": "CONV_2D_54",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-99",
+            "tensor-9",
+            "tensor-109"
+          ],
+          "outputs": [
+            "tensor-110"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-55",
+          "index": 55,
+          "name": "DEPTHWISE_CONV_2D_55",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-110",
+            "tensor-8",
+            "tensor-108"
+          ],
+          "outputs": [
+            "tensor-107"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-56",
+          "index": 56,
+          "name": "CONV_2D_56",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-107",
+            "tensor-40",
+            "tensor-112"
+          ],
+          "outputs": [
+            "tensor-111"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-57",
+          "index": 57,
+          "name": "ADD_57",
+          "type": "ADD",
+          "inputs": [
+            "tensor-111",
+            "tensor-99"
+          ],
+          "outputs": [
+            "tensor-106"
+          ],
+          "options": {}
+        },
+        {
+          "id": "op-58",
+          "index": 58,
+          "name": "CONV_2D_58",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-106",
+            "tensor-44",
+            "tensor-115"
+          ],
+          "outputs": [
+            "tensor-116"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-59",
+          "index": 59,
+          "name": "DEPTHWISE_CONV_2D_59",
+          "type": "DEPTHWISE_CONV_2D",
+          "inputs": [
+            "tensor-116",
+            "tensor-35",
+            "tensor-114"
+          ],
+          "outputs": [
+            "tensor-113"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "depthMultiplier": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-60",
+          "index": 60,
+          "name": "CONV_2D_60",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-113",
+            "tensor-0",
+            "tensor-118"
+          ],
+          "outputs": [
+            "tensor-117"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-61",
+          "index": 61,
+          "name": "CONV_2D_61",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-117",
+            "tensor-46",
+            "tensor-55"
+          ],
+          "outputs": [
+            "tensor-56"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1,
+            "fusedActivation": "RELU6"
+          }
+        },
+        {
+          "id": "op-62",
+          "index": 62,
+          "name": "AVERAGE_POOL_2D_62",
+          "type": "AVERAGE_POOL_2D",
+          "inputs": [
+            "tensor-56"
+          ],
+          "outputs": [
+            "tensor-57"
+          ],
+          "options": {
+            "padding": "VALID",
+            "strideW": 1,
+            "strideH": 1,
+            "filterWidth": 7,
+            "filterHeight": 7
+          }
+        },
+        {
+          "id": "op-63",
+          "index": 63,
+          "name": "CONV_2D_63",
+          "type": "CONV_2D",
+          "inputs": [
+            "tensor-57",
+            "tensor-26",
+            "tensor-59"
+          ],
+          "outputs": [
+            "tensor-58"
+          ],
+          "options": {
+            "strideW": 1,
+            "strideH": 1
+          }
+        },
+        {
+          "id": "op-64",
+          "index": 64,
+          "name": "RESHAPE_64",
+          "type": "RESHAPE",
+          "inputs": [
+            "tensor-58",
+            "tensor-61"
+          ],
+          "outputs": [
+            "tensor-60"
+          ],
+          "options": {
+            "newShape": [
+              1,
+              1001
+            ]
+          }
+        },
+        {
+          "id": "op-65",
+          "index": 65,
+          "name": "SOFTMAX_65",
+          "type": "SOFTMAX",
+          "inputs": [
+            "tensor-60"
+          ],
+          "outputs": [
+            "tensor-62"
+          ],
+          "options": {
+            "beta": 1.0
+          }
+        }
+      ],
+      "tensors": [
+        {
+          "name": "Const_100",
+          "shape": [
+            320,
+            1,
+            1,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 65,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-0",
+          "index": 0,
+          "producer": null,
+          "consumers": [
+            "op-60"
+          ]
+        },
+        {
+          "name": "Const_102",
+          "shape": [
+            1,
+            3,
+            3,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 90,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-1",
+          "index": 1,
+          "producer": null,
+          "consumers": [
+            "op-18"
+          ]
+        },
+        {
+          "name": "Const_104",
+          "shape": [
+            384,
+            1,
+            1,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 56,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-2",
+          "index": 2,
+          "producer": null,
+          "consumers": [
+            "op-24"
+          ]
+        },
+        {
+          "name": "Const_106",
+          "shape": [
+            96,
+            1,
+            1,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 57,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-3",
+          "index": 3,
+          "producer": null,
+          "consumers": [
+            "op-41"
+          ]
+        },
+        {
+          "name": "Const_114",
+          "shape": [
+            576,
+            1,
+            1,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 47,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-4",
+          "index": 4,
+          "producer": null,
+          "consumers": [
+            "op-47"
+          ]
+        },
+        {
+          "name": "Const_115",
+          "shape": [
+            24,
+            1,
+            1,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 64,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-5",
+          "index": 5,
+          "producer": null,
+          "consumers": [
+            "op-8"
+          ]
+        },
+        {
+          "name": "Const_119",
+          "shape": [
+            1,
+            3,
+            3,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 72,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-6",
+          "index": 6,
+          "producer": null,
+          "consumers": [
+            "op-7"
+          ]
+        },
+        {
+          "name": "Const_129",
+          "shape": [
+            1,
+            3,
+            3,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 60,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-7",
+          "index": 7,
+          "producer": null,
+          "consumers": [
+            "op-33"
+          ]
+        },
+        {
+          "name": "Const_130",
+          "shape": [
+            1,
+            3,
+            3,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 83,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-8",
+          "index": 8,
+          "producer": null,
+          "consumers": [
+            "op-55"
+          ]
+        },
+        {
+          "name": "Const_133",
+          "shape": [
+            960,
+            1,
+            1,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 97,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-9",
+          "index": 9,
+          "producer": null,
+          "consumers": [
+            "op-54"
+          ]
+        },
+        {
+          "name": "Const_142",
+          "shape": [
+            1,
+            3,
+            3,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 55,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-10",
+          "index": 10,
+          "producer": null,
+          "consumers": [
+            "op-29"
+          ]
+        },
+        {
+          "name": "Const_143",
+          "shape": [
+            64,
+            1,
+            1,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 54,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-11",
+          "index": 11,
+          "producer": null,
+          "consumers": [
+            "op-26"
+          ]
+        },
+        {
+          "name": "Const_157",
+          "shape": [
+            32,
+            1,
+            1,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 104,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-12",
+          "index": 12,
+          "producer": null,
+          "consumers": [
+            "op-12"
+          ]
+        },
+        {
+          "name": "Const_162",
+          "shape": [
+            576,
+            1,
+            1,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 101,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-13",
+          "index": 13,
+          "producer": null,
+          "consumers": [
+            "op-39"
+          ]
+        },
+        {
+          "name": "Const_163",
+          "shape": [
+            1,
+            3,
+            3,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 63,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-14",
+          "index": 14,
+          "producer": null,
+          "consumers": [
+            "op-22"
+          ]
+        },
+        {
+          "name": "Const_165",
+          "shape": [
+            96,
+            1,
+            1,
+            16
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 49,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-15",
+          "index": 15,
+          "producer": null,
+          "consumers": [
+            "op-3"
+          ]
+        },
+        {
+          "name": "Const_167",
+          "shape": [
+            16,
+            1,
+            1,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 137,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-16",
+          "index": 16,
+          "producer": null,
+          "consumers": [
+            "op-2"
+          ]
+        },
+        {
+          "name": "Const_169",
+          "shape": [
+            384,
+            1,
+            1,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 106,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-17",
+          "index": 17,
+          "producer": null,
+          "consumers": [
+            "op-36"
+          ]
+        },
+        {
+          "name": "Const_193",
+          "shape": [
+            32,
+            1,
+            1,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 88,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-18",
+          "index": 18,
+          "producer": null,
+          "consumers": [
+            "op-15"
+          ]
+        },
+        {
+          "name": "Const_2",
+          "shape": [
+            1,
+            3,
+            3,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 174,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-19",
+          "index": 19,
+          "producer": null,
+          "consumers": [
+            "op-37"
+          ]
+        },
+        {
+          "name": "Const_202",
+          "shape": [
+            64,
+            1,
+            1,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 52,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-20",
+          "index": 20,
+          "producer": null,
+          "consumers": [
+            "op-30"
+          ]
+        },
+        {
+          "name": "Const_203",
+          "shape": [
+            960,
+            1,
+            1,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 145,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-21",
+          "index": 21,
+          "producer": null,
+          "consumers": [
+            "op-50"
+          ]
+        },
+        {
+          "name": "Const_215",
+          "shape": [
+            32,
+            1,
+            1,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 84,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-22",
+          "index": 22,
+          "producer": null,
+          "consumers": [
+            "op-19"
+          ]
+        },
+        {
+          "name": "Const_216",
+          "shape": [
+            1,
+            3,
+            3,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 89,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-23",
+          "index": 23,
+          "producer": null,
+          "consumers": [
+            "op-11"
+          ]
+        },
+        {
+          "name": "Const_22",
+          "shape": [
+            1,
+            3,
+            3,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 73,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-24",
+          "index": 24,
+          "producer": null,
+          "consumers": [
+            "op-44"
+          ]
+        },
+        {
+          "name": "Const_221",
+          "shape": [
+            1,
+            3,
+            3,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 110,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-25",
+          "index": 25,
+          "producer": null,
+          "consumers": [
+            "op-14"
+          ]
+        },
+        {
+          "name": "Const_222",
+          "shape": [
+            1001,
+            1,
+            1,
+            1280
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 105,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-26",
+          "index": 26,
+          "producer": null,
+          "consumers": [
+            "op-63"
+          ]
+        },
+        {
+          "name": "Const_225",
+          "shape": [
+            384,
+            1,
+            1,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 82,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-27",
+          "index": 27,
+          "producer": null,
+          "consumers": [
+            "op-32"
+          ]
+        },
+        {
+          "name": "Const_226",
+          "shape": [
+            192,
+            1,
+            1,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 51,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-28",
+          "index": 28,
+          "producer": null,
+          "consumers": [
+            "op-21"
+          ]
+        },
+        {
+          "name": "Const_227",
+          "shape": [
+            192,
+            1,
+            1,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 113,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-29",
+          "index": 29,
+          "producer": null,
+          "consumers": [
+            "op-13"
+          ]
+        },
+        {
+          "name": "Const_229",
+          "shape": [
+            64,
+            1,
+            1,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 127,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-30",
+          "index": 30,
+          "producer": null,
+          "consumers": [
+            "op-23"
+          ]
+        },
+        {
+          "name": "Const_238",
+          "shape": [
+            1,
+            3,
+            3,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 111,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-31",
+          "index": 31,
+          "producer": null,
+          "consumers": [
+            "op-1"
+          ]
+        },
+        {
+          "name": "Const_242",
+          "shape": [
+            160,
+            1,
+            1,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 46,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-32",
+          "index": 32,
+          "producer": null,
+          "consumers": [
+            "op-49"
+          ]
+        },
+        {
+          "name": "Const_243",
+          "shape": [
+            192,
+            1,
+            1,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 58,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-33",
+          "index": 33,
+          "producer": null,
+          "consumers": [
+            "op-17"
+          ]
+        },
+        {
+          "name": "Const_246",
+          "shape": [
+            96,
+            1,
+            1,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 48,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-34",
+          "index": 34,
+          "producer": null,
+          "consumers": [
+            "op-38"
+          ]
+        },
+        {
+          "name": "Const_248",
+          "shape": [
+            1,
+            3,
+            3,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 112,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-35",
+          "index": 35,
+          "producer": null,
+          "consumers": [
+            "op-59"
+          ]
+        },
+        {
+          "name": "Const_25",
+          "shape": [
+            384,
+            1,
+            1,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 94,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-36",
+          "index": 36,
+          "producer": null,
+          "consumers": [
+            "op-28"
+          ]
+        },
+        {
+          "name": "Const_250",
+          "shape": [
+            1,
+            3,
+            3,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 109,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-37",
+          "index": 37,
+          "producer": null,
+          "consumers": [
+            "op-51"
+          ]
+        },
+        {
+          "name": "Const_254",
+          "shape": [
+            1,
+            3,
+            3,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 165,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-38",
+          "index": 38,
+          "producer": null,
+          "consumers": [
+            "op-25"
+          ]
+        },
+        {
+          "name": "Const_255",
+          "shape": [
+            144,
+            1,
+            1,
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 61,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-39",
+          "index": 39,
+          "producer": null,
+          "consumers": [
+            "op-10"
+          ]
+        },
+        {
+          "name": "Const_258",
+          "shape": [
+            160,
+            1,
+            1,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 99,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-40",
+          "index": 40,
+          "producer": null,
+          "consumers": [
+            "op-56"
+          ]
+        },
+        {
+          "name": "Const_3",
+          "shape": [
+            144,
+            1,
+            1,
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 39,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-41",
+          "index": 41,
+          "producer": null,
+          "consumers": [
+            "op-6"
+          ]
+        },
+        {
+          "name": "Const_40",
+          "shape": [
+            96,
+            1,
+            1,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 172,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-42",
+          "index": 42,
+          "producer": null,
+          "consumers": [
+            "op-45"
+          ]
+        },
+        {
+          "name": "Const_52",
+          "shape": [
+            576,
+            1,
+            1,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 87,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-43",
+          "index": 43,
+          "producer": null,
+          "consumers": [
+            "op-43"
+          ]
+        },
+        {
+          "name": "Const_60",
+          "shape": [
+            960,
+            1,
+            1,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 76,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-44",
+          "index": 44,
+          "producer": null,
+          "consumers": [
+            "op-58"
+          ]
+        },
+        {
+          "name": "Const_65",
+          "shape": [
+            1,
+            3,
+            3,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 69,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-45",
+          "index": 45,
+          "producer": null,
+          "consumers": [
+            "op-48"
+          ]
+        },
+        {
+          "name": "Const_71",
+          "shape": [
+            1280,
+            1,
+            1,
+            320
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 67,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-46",
+          "index": 46,
+          "producer": null,
+          "consumers": [
+            "op-61"
+          ]
+        },
+        {
+          "name": "Const_73",
+          "shape": [
+            24,
+            1,
+            1,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 78,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-47",
+          "index": 47,
+          "producer": null,
+          "consumers": [
+            "op-5"
+          ]
+        },
+        {
+          "name": "Const_87",
+          "shape": [
+            1,
+            3,
+            3,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 115,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-48",
+          "index": 48,
+          "producer": null,
+          "consumers": [
+            "op-40"
+          ]
+        },
+        {
+          "name": "Const_90",
+          "shape": [
+            32,
+            3,
+            3,
+            3
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 81,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-49",
+          "index": 49,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ]
+        },
+        {
+          "name": "Const_92",
+          "shape": [
+            160,
+            1,
+            1,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 86,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-50",
+          "index": 50,
+          "producer": null,
+          "consumers": [
+            "op-52"
+          ]
+        },
+        {
+          "name": "Const_98",
+          "shape": [
+            64,
+            1,
+            1,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 50,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-51",
+          "index": 51,
+          "producer": null,
+          "consumers": [
+            "op-34"
+          ]
+        },
+        {
+          "name": "Const_99",
+          "shape": [
+            1,
+            3,
+            3,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 93,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-52",
+          "index": 52,
+          "producer": null,
+          "consumers": [
+            "op-4"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Conv/Conv2D_bias",
+          "shape": [
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 123,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-53",
+          "index": 53,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Conv/Relu6",
+          "shape": [
+            1,
+            112,
+            112,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 44,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-54",
+          "index": 54,
+          "producer": "op-0",
+          "consumers": [
+            "op-1"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Conv_1/Conv2D_bias",
+          "shape": [
+            1280
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 3,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-55",
+          "index": 55,
+          "producer": null,
+          "consumers": [
+            "op-61"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Conv_1/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            1280
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 168,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-56",
+          "index": 56,
+          "producer": "op-61",
+          "consumers": [
+            "op-62"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Logits/AvgPool",
+          "shape": [
+            1,
+            1,
+            1,
+            1280
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 70,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-57",
+          "index": 57,
+          "producer": "op-62",
+          "consumers": [
+            "op-63"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Logits/Conv2d_1c_1x1/BiasAdd",
+          "shape": [
+            1,
+            1,
+            1,
+            1001
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 170,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-58",
+          "index": 58,
+          "producer": "op-63",
+          "consumers": [
+            "op-64"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Logits/Conv2d_1c_1x1/Conv2D_bias",
+          "shape": [
+            1001
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 2,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-59",
+          "index": 59,
+          "producer": null,
+          "consumers": [
+            "op-63"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Logits/Squeeze",
+          "shape": [
+            1,
+            1001
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 171,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-60",
+          "index": 60,
+          "producer": "op-64",
+          "consumers": [
+            "op-65"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Logits/Squeeze_shape",
+          "shape": [
+            2
+          ],
+          "dtype": "FLOAT16",
+          "isConstant": true,
+          "bufferIndex": 1,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-61",
+          "index": 61,
+          "producer": null,
+          "consumers": [
+            "op-64"
+          ]
+        },
+        {
+          "name": "MobilenetV2/Predictions/Reshape_1",
+          "shape": [
+            1,
+            1001
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 126,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-62",
+          "index": 62,
+          "producer": "op-65",
+          "consumers": []
+        },
+        {
+          "name": "MobilenetV2/expanded_conv/depthwise/Relu6",
+          "shape": [
+            1,
+            112,
+            112,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 148,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-63",
+          "index": 63,
+          "producer": "op-1",
+          "consumers": [
+            "op-2"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv/depthwise/depthwise_bias",
+          "shape": [
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 37,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-64",
+          "index": 64,
+          "producer": null,
+          "consumers": [
+            "op-1"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            112,
+            112,
+            16
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 173,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-65",
+          "index": 65,
+          "producer": "op-2",
+          "consumers": [
+            "op-3"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv/project/Conv2D_bias",
+          "shape": [
+            16
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 43,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-66",
+          "index": 66,
+          "producer": null,
+          "consumers": [
+            "op-2"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/depthwise/Relu6",
+          "shape": [
+            1,
+            56,
+            56,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 85,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-67",
+          "index": 67,
+          "producer": "op-4",
+          "consumers": [
+            "op-5"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/depthwise/depthwise_bias",
+          "shape": [
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 41,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-68",
+          "index": 68,
+          "producer": null,
+          "consumers": [
+            "op-4"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/expand/Conv2D_bias",
+          "shape": [
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 153,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-69",
+          "index": 69,
+          "producer": null,
+          "consumers": [
+            "op-3"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/expand/Relu6",
+          "shape": [
+            1,
+            112,
+            112,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 42,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-70",
+          "index": 70,
+          "producer": "op-3",
+          "consumers": [
+            "op-4"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            56,
+            56,
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 92,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-71",
+          "index": 71,
+          "producer": "op-5",
+          "consumers": [
+            "op-6",
+            "op-9"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_1/project/Conv2D_bias",
+          "shape": [
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 36,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-72",
+          "index": 72,
+          "producer": null,
+          "consumers": [
+            "op-5"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 147,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-73",
+          "index": 73,
+          "producer": "op-37",
+          "consumers": [
+            "op-38"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/depthwise/depthwise_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 18,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-74",
+          "index": 74,
+          "producer": null,
+          "consumers": [
+            "op-37"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/expand/Conv2D_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 19,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-75",
+          "index": 75,
+          "producer": null,
+          "consumers": [
+            "op-36"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 146,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-76",
+          "index": 76,
+          "producer": "op-36",
+          "consumers": [
+            "op-37"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 149,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-77",
+          "index": 77,
+          "producer": "op-38",
+          "consumers": [
+            "op-39",
+            "op-42"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_10/project/Conv2D_bias",
+          "shape": [
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 17,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-78",
+          "index": 78,
+          "producer": null,
+          "consumers": [
+            "op-38"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/add",
+          "shape": [
+            1,
+            14,
+            14,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 150,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-79",
+          "index": 79,
+          "producer": "op-42",
+          "consumers": [
+            "op-43",
+            "op-46"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 100,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-80",
+          "index": 80,
+          "producer": "op-40",
+          "consumers": [
+            "op-41"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/depthwise/depthwise_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 15,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-81",
+          "index": 81,
+          "producer": null,
+          "consumers": [
+            "op-40"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/expand/Conv2D_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 16,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-82",
+          "index": 82,
+          "producer": null,
+          "consumers": [
+            "op-39"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 142,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-83",
+          "index": 83,
+          "producer": "op-39",
+          "consumers": [
+            "op-40"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 53,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-84",
+          "index": 84,
+          "producer": "op-41",
+          "consumers": [
+            "op-42"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_11/project/Conv2D_bias",
+          "shape": [
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 14,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-85",
+          "index": 85,
+          "producer": null,
+          "consumers": [
+            "op-41"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/add",
+          "shape": [
+            1,
+            14,
+            14,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 156,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-86",
+          "index": 86,
+          "producer": "op-46",
+          "consumers": [
+            "op-47"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 80,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-87",
+          "index": 87,
+          "producer": "op-44",
+          "consumers": [
+            "op-45"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/depthwise/depthwise_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 12,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-88",
+          "index": 88,
+          "producer": null,
+          "consumers": [
+            "op-44"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/expand/Conv2D_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 13,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-89",
+          "index": 89,
+          "producer": null,
+          "consumers": [
+            "op-43"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 154,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-90",
+          "index": 90,
+          "producer": "op-43",
+          "consumers": [
+            "op-44"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 155,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-91",
+          "index": 91,
+          "producer": "op-45",
+          "consumers": [
+            "op-46"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_12/project/Conv2D_bias",
+          "shape": [
+            96
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 11,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-92",
+          "index": 92,
+          "producer": null,
+          "consumers": [
+            "op-45"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/depthwise/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 159,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-93",
+          "index": 93,
+          "producer": "op-48",
+          "consumers": [
+            "op-49"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/depthwise/depthwise_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 9,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-94",
+          "index": 94,
+          "producer": null,
+          "consumers": [
+            "op-48"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/expand/Conv2D_bias",
+          "shape": [
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 10,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-95",
+          "index": 95,
+          "producer": null,
+          "consumers": [
+            "op-47"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            576
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 158,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-96",
+          "index": 96,
+          "producer": "op-47",
+          "consumers": [
+            "op-48"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            7,
+            7,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 161,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-97",
+          "index": 97,
+          "producer": "op-49",
+          "consumers": [
+            "op-50",
+            "op-53"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_13/project/Conv2D_bias",
+          "shape": [
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 151,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-98",
+          "index": 98,
+          "producer": null,
+          "consumers": [
+            "op-49"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/add",
+          "shape": [
+            1,
+            7,
+            7,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 162,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-99",
+          "index": 99,
+          "producer": "op-53",
+          "consumers": [
+            "op-54",
+            "op-57"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/depthwise/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 160,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-100",
+          "index": 100,
+          "producer": "op-51",
+          "consumers": [
+            "op-52"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/depthwise/depthwise_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 75,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-101",
+          "index": 101,
+          "producer": null,
+          "consumers": [
+            "op-51"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/expand/Conv2D_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 8,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-102",
+          "index": 102,
+          "producer": null,
+          "consumers": [
+            "op-50"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/expand/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 96,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-103",
+          "index": 103,
+          "producer": "op-50",
+          "consumers": [
+            "op-51"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            7,
+            7,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 103,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-104",
+          "index": 104,
+          "producer": "op-52",
+          "consumers": [
+            "op-53"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_14/project/Conv2D_bias",
+          "shape": [
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 7,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-105",
+          "index": 105,
+          "producer": null,
+          "consumers": [
+            "op-52"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/add",
+          "shape": [
+            1,
+            7,
+            7,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 167,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-106",
+          "index": 106,
+          "producer": "op-57",
+          "consumers": [
+            "op-58"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/depthwise/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 166,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-107",
+          "index": 107,
+          "producer": "op-55",
+          "consumers": [
+            "op-56"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/depthwise/depthwise_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 6,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-108",
+          "index": 108,
+          "producer": null,
+          "consumers": [
+            "op-55"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/expand/Conv2D_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 62,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-109",
+          "index": 109,
+          "producer": null,
+          "consumers": [
+            "op-54"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/expand/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 163,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-110",
+          "index": 110,
+          "producer": "op-54",
+          "consumers": [
+            "op-55"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            7,
+            7,
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 132,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-111",
+          "index": 111,
+          "producer": "op-56",
+          "consumers": [
+            "op-57"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_15/project/Conv2D_bias",
+          "shape": [
+            160
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 5,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-112",
+          "index": 112,
+          "producer": null,
+          "consumers": [
+            "op-56"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/depthwise/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 98,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-113",
+          "index": 113,
+          "producer": "op-59",
+          "consumers": [
+            "op-60"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/depthwise/depthwise_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 4,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-114",
+          "index": 114,
+          "producer": null,
+          "consumers": [
+            "op-59"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/expand/Conv2D_bias",
+          "shape": [
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 91,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-115",
+          "index": 115,
+          "producer": null,
+          "consumers": [
+            "op-58"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/expand/Relu6",
+          "shape": [
+            1,
+            7,
+            7,
+            960
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 45,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-116",
+          "index": 116,
+          "producer": "op-58",
+          "consumers": [
+            "op-59"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            7,
+            7,
+            320
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 169,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-117",
+          "index": 117,
+          "producer": "op-60",
+          "consumers": [
+            "op-61"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_16/project/Conv2D_bias",
+          "shape": [
+            320
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 120,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-118",
+          "index": 118,
+          "producer": null,
+          "consumers": [
+            "op-60"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/add",
+          "shape": [
+            1,
+            56,
+            56,
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 59,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-119",
+          "index": 119,
+          "producer": "op-9",
+          "consumers": [
+            "op-10"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/depthwise/Relu6",
+          "shape": [
+            1,
+            56,
+            56,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 116,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-120",
+          "index": 120,
+          "producer": "op-7",
+          "consumers": [
+            "op-8"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/depthwise/depthwise_bias",
+          "shape": [
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 141,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-121",
+          "index": 121,
+          "producer": null,
+          "consumers": [
+            "op-7"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/expand/Conv2D_bias",
+          "shape": [
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 108,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-122",
+          "index": 122,
+          "producer": null,
+          "consumers": [
+            "op-6"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/expand/Relu6",
+          "shape": [
+            1,
+            56,
+            56,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 66,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-123",
+          "index": 123,
+          "producer": "op-6",
+          "consumers": [
+            "op-7"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            56,
+            56,
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 107,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-124",
+          "index": 124,
+          "producer": "op-8",
+          "consumers": [
+            "op-9"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_2/project/Conv2D_bias",
+          "shape": [
+            24
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 38,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-125",
+          "index": 125,
+          "producer": null,
+          "consumers": [
+            "op-8"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/depthwise/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 71,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-126",
+          "index": 126,
+          "producer": "op-11",
+          "consumers": [
+            "op-12"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/depthwise/depthwise_bias",
+          "shape": [
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 102,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-127",
+          "index": 127,
+          "producer": null,
+          "consumers": [
+            "op-11"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/expand/Conv2D_bias",
+          "shape": [
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 35,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-128",
+          "index": 128,
+          "producer": null,
+          "consumers": [
+            "op-10"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/expand/Relu6",
+          "shape": [
+            1,
+            56,
+            56,
+            144
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 79,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-129",
+          "index": 129,
+          "producer": "op-10",
+          "consumers": [
+            "op-11"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            28,
+            28,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 164,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-130",
+          "index": 130,
+          "producer": "op-12",
+          "consumers": [
+            "op-13",
+            "op-16"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_3/project/Conv2D_bias",
+          "shape": [
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 34,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-131",
+          "index": 131,
+          "producer": null,
+          "consumers": [
+            "op-12"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/add",
+          "shape": [
+            1,
+            28,
+            28,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 68,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-132",
+          "index": 132,
+          "producer": "op-16",
+          "consumers": [
+            "op-17",
+            "op-20"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/depthwise/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 124,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-133",
+          "index": 133,
+          "producer": "op-14",
+          "consumers": [
+            "op-15"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/depthwise/depthwise_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 32,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-134",
+          "index": 134,
+          "producer": null,
+          "consumers": [
+            "op-14"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/expand/Conv2D_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 33,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-135",
+          "index": 135,
+          "producer": null,
+          "consumers": [
+            "op-13"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/expand/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 121,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-136",
+          "index": 136,
+          "producer": "op-13",
+          "consumers": [
+            "op-14"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            28,
+            28,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 77,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-137",
+          "index": 137,
+          "producer": "op-15",
+          "consumers": [
+            "op-16"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_4/project/Conv2D_bias",
+          "shape": [
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 31,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-138",
+          "index": 138,
+          "producer": null,
+          "consumers": [
+            "op-15"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/add",
+          "shape": [
+            1,
+            28,
+            28,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 130,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-139",
+          "index": 139,
+          "producer": "op-20",
+          "consumers": [
+            "op-21"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/depthwise/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 118,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-140",
+          "index": 140,
+          "producer": "op-18",
+          "consumers": [
+            "op-19"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/depthwise/depthwise_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 129,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-141",
+          "index": 141,
+          "producer": null,
+          "consumers": [
+            "op-18"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/expand/Conv2D_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 157,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-142",
+          "index": 142,
+          "producer": null,
+          "consumers": [
+            "op-17"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/expand/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 125,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-143",
+          "index": 143,
+          "producer": "op-17",
+          "consumers": [
+            "op-18"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            28,
+            28,
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 128,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-144",
+          "index": 144,
+          "producer": "op-19",
+          "consumers": [
+            "op-20"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_5/project/Conv2D_bias",
+          "shape": [
+            32
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 30,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-145",
+          "index": 145,
+          "producer": null,
+          "consumers": [
+            "op-19"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 134,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-146",
+          "index": 146,
+          "producer": "op-22",
+          "consumers": [
+            "op-23"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/depthwise/depthwise_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 28,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-147",
+          "index": 147,
+          "producer": null,
+          "consumers": [
+            "op-22"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/expand/Conv2D_bias",
+          "shape": [
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 29,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-148",
+          "index": 148,
+          "producer": null,
+          "consumers": [
+            "op-21"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/expand/Relu6",
+          "shape": [
+            1,
+            28,
+            28,
+            192
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 133,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-149",
+          "index": 149,
+          "producer": "op-21",
+          "consumers": [
+            "op-22"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 152,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-150",
+          "index": 150,
+          "producer": "op-23",
+          "consumers": [
+            "op-24",
+            "op-27"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_6/project/Conv2D_bias",
+          "shape": [
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 27,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-151",
+          "index": 151,
+          "producer": null,
+          "consumers": [
+            "op-23"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/add",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 95,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-152",
+          "index": 152,
+          "producer": "op-27",
+          "consumers": [
+            "op-28",
+            "op-31"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 136,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-153",
+          "index": 153,
+          "producer": "op-25",
+          "consumers": [
+            "op-26"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/depthwise/depthwise_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 135,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-154",
+          "index": 154,
+          "producer": null,
+          "consumers": [
+            "op-25"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/expand/Conv2D_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 26,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-155",
+          "index": 155,
+          "producer": null,
+          "consumers": [
+            "op-24"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 114,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-156",
+          "index": 156,
+          "producer": "op-24",
+          "consumers": [
+            "op-25"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 138,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-157",
+          "index": 157,
+          "producer": "op-26",
+          "consumers": [
+            "op-27"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_7/project/Conv2D_bias",
+          "shape": [
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 25,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-158",
+          "index": 158,
+          "producer": null,
+          "consumers": [
+            "op-26"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/add",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 143,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-159",
+          "index": 159,
+          "producer": "op-31",
+          "consumers": [
+            "op-32",
+            "op-35"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 140,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-160",
+          "index": 160,
+          "producer": "op-29",
+          "consumers": [
+            "op-30"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/depthwise/depthwise_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 23,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-161",
+          "index": 161,
+          "producer": null,
+          "consumers": [
+            "op-29"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/expand/Conv2D_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 24,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-162",
+          "index": 162,
+          "producer": null,
+          "consumers": [
+            "op-28"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 139,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-163",
+          "index": 163,
+          "producer": "op-28",
+          "consumers": [
+            "op-29"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 119,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-164",
+          "index": 164,
+          "producer": "op-30",
+          "consumers": [
+            "op-31"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_8/project/Conv2D_bias",
+          "shape": [
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 22,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-165",
+          "index": 165,
+          "producer": null,
+          "consumers": [
+            "op-30"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/add",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 40,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-166",
+          "index": 166,
+          "producer": "op-35",
+          "consumers": [
+            "op-36"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/depthwise/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 144,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-167",
+          "index": 167,
+          "producer": "op-33",
+          "consumers": [
+            "op-34"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/depthwise/depthwise_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 131,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-168",
+          "index": 168,
+          "producer": null,
+          "consumers": [
+            "op-33"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/expand/Conv2D_bias",
+          "shape": [
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 21,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-169",
+          "index": 169,
+          "producer": null,
+          "consumers": [
+            "op-32"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/expand/Relu6",
+          "shape": [
+            1,
+            14,
+            14,
+            384
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 122,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-170",
+          "index": 170,
+          "producer": "op-32",
+          "consumers": [
+            "op-33"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/project/BatchNorm/FusedBatchNorm",
+          "shape": [
+            1,
+            14,
+            14,
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 117,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-171",
+          "index": 171,
+          "producer": "op-34",
+          "consumers": [
+            "op-35"
+          ]
+        },
+        {
+          "name": "MobilenetV2/expanded_conv_9/project/Conv2D_bias",
+          "shape": [
+            64
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 20,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-172",
+          "index": 172,
+          "producer": null,
+          "consumers": [
+            "op-34"
+          ]
+        },
+        {
+          "name": "input",
+          "shape": [
+            1,
+            224,
+            224,
+            3
+          ],
+          "dtype": "UNKNOWN",
+          "isConstant": true,
+          "bufferIndex": 74,
+          "isVariable": false,
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          },
+          "id": "tensor-173",
+          "index": 173,
+          "producer": null,
+          "consumers": [
+            "op-0"
+          ]
+        }
+      ]
+    }
+  ]
+}

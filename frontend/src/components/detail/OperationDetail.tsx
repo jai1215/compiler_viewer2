@@ -92,10 +92,10 @@ export default function OperationDetail({ op, tab }: Props) {
           background: color, flexShrink: 0,
         }} />
         <div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#f8fafc' }}>
             {op.type}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: 11, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
             #{op.index} · {op.id}
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function OperationDetail({ op, tab }: Props) {
       </div>
 
       {/* Options */}
-      {Object.keys(op.options).length > 0 && (
+      {op.options && typeof op.options === 'object' && Object.keys(op.options).length > 0 && (
         <div className="info-section">
           <div className="info-section__title">
             <Zap size={10} style={{ display: 'inline', marginRight: 4 }} />

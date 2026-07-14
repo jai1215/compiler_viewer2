@@ -6,8 +6,13 @@ import { useGraphStore } from '../../stores/graphStore';
 import { FolderOpen, FileJson, ArrowRight, Loader2 } from 'lucide-react';
 
 const SAMPLE_PATHS = [
-  { label: 'ResNet-50 (samples)', path: 'samples/resnet50' },
-  { label: 'ResNet-50 JSON', path: 'samples/resnet50/graph.json' },
+  { label: 'ResNet-50 (samples)', path: 'c:/project/graph_viewer/samples/resnet50' },
+  { label: 'ResNet-50 JSON', path: 'c:/project/graph_viewer/samples/resnet50/graph.json' },
+  { label: 'MobileNet (samples)', path: 'c:/project/graph_viewer/samples/mobilenet' },
+  { label: 'MobileNet V1 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v1_1.0_224_quant.json' },
+  { label: 'MobileNet V2 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v2_1.0_224.json' },
+  { label: 'MobileBERT (Transformer)', path: 'c:/project/graph_viewer/samples/mobilebert' },
+  { label: 'MobileBERT JSON', path: 'c:/project/graph_viewer/samples/mobilebert/mobilebert.json' },
 ];
 
 export default function ProjectPage() {
@@ -160,7 +165,7 @@ export default function ProjectPage() {
         <div className="sample-hint">
           <div className="sample-hint__title">Sample Data</div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
-            Use these paths to try the ResNet-50 sample:
+            Use these paths to try sample models:
           </div>
           {SAMPLE_PATHS.map((s) => (
             <div key={s.path}>

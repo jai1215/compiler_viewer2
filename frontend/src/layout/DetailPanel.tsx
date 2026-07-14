@@ -16,6 +16,8 @@ export default function DetailPanel() {
   const selectedOp = getSelectedOp();
   const selectedTensor = getSelectedTensor();
   const hasSelection = selectedOp || selectedTensor;
+  void selectedOpId;
+  void selectedTensorId;
 
   return (
     <aside className="app-detail">

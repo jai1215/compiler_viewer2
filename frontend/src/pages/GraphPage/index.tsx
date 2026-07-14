@@ -19,8 +19,8 @@ import { useElkLayout } from '../../hooks/useElkLayout';
 import GraphToolbar from '../../components/graph/GraphToolbar';
 import OperationNode, { type OpNodeData } from '../../components/graph/OperationNode';
 import TensorNode, { type TensorNodeData } from '../../components/graph/TensorNode';
-import { buildGraphNodesAndEdges } from '../../utils/graphBuilder';
-import { formatShape, getOpColor } from '../../types/graph';
+import { buildGraphNodesAndEdges, type GraphEdge, type GraphNode } from '../../utils/graphBuilder';
+import { getOpColor } from '../../types/graph';
 import { useNavigate } from 'react-router-dom';
 import { GitBranch, FolderOpen } from 'lucide-react';
 
@@ -46,13 +46,14 @@ function GraphCanvas() {
   const showTensorsAsNodes = useGraphStore((s) => s.showTensorsAsNodes);
   const showConstantTensors = useGraphStore((s) => s.showConstantTensors);
   const orthogonalEdges = useGraphStore((s) => s.orthogonalEdges);
-  const edgeThickness = useGraphStore((s) => s.edgeThickness);
+  const autoFitView = useGraphStore((s) => s.autoFitView);
+  const highContrastColors = useGraphStore((s) => s.highContrastColors);
   const getActiveSubgraph = useGraphStore((s) => s.getActiveSubgraph);
   const locateTrigger = useGraphStore((s) => s.locateTrigger);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-  const [minimapVisible, setMinimapVisible] = useState(true);
+  const [nodes, setNodes, onNodesChange] = useNodesState<GraphNode>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<GraphEdge>([]);
+  const [minimapVisible] = useState(true);
   const [layoutLoading, setLayoutLoading] = useState(false);
 
   const { layoutNodes } = useElkLayout();
@@ -62,13 +63,12 @@ function GraphCanvas() {
 
   // ─── Build nodes & edges from subgraph ─────────────────────────
   const { rawNodes, rawEdges } = useMemo(() => {
-    return buildGraphNodesAndEdges(subgraph, {
+    return buildGraphNodesAndEdges(subgraph ?? undefined, {
       showTensorsAsNodes,
       showConstantTensors,
       orthogonalEdges,
-      edgeThickness,
     });
-  }, [subgraph, showTensorsAsNodes, showConstantTensors, orthogonalEdges, edgeThickness]);
+  }, [subgraph, showTensorsAsNodes, showConstantTensors, orthogonalEdges]);
 
   // ─── Run ELK layout when graph changes ─────────────────────────
   useEffect(() => {
@@ -95,7 +95,6 @@ function GraphCanvas() {
 
   // ─── Update node visual states when selection/highlight changes ─
   useEffect(() => {
-    const hasHighlight = highlightedOpIds.size > 0 || highlightedTensorIds.size > 0;
     const hasSearch = searchQuery.trim().length > 0;
     const hasTypeFilter = opTypeFilter.length > 0;
 
@@ -169,11 +168,11 @@ function GraphCanvas() {
         };
       })
     );
-  }, [selectedOpId, selectedTensorId, highlightedOpIds, highlightedTensorIds, searchQuery, opTypeFilter]);
+  }, [selectedOpId, selectedTensorId, highlightedOpIds, highlightedTensorIds, searchQuery, opTypeFilter, rawEdges]);
 
   // ─── Center on selected node ─────────────────────────────────────
   useEffect(() => {
-    if (!isLayoutReady) return;
+    if (!isLayoutReady || !autoFitView) return;
 
     if (selectedOpId) {
       reactFlowInstance.fitView({ nodes: [{ id: selectedOpId }], duration: 800, maxZoom: 1.2 });
@@ -188,7 +187,7 @@ function GraphCanvas() {
         }
       }
     }
-  }, [selectedOpId, selectedTensorId, isLayoutReady, showTensorsAsNodes, reactFlowInstance, getActiveSubgraph, locateTrigger]);
+  }, [selectedOpId, selectedTensorId, isLayoutReady, showTensorsAsNodes, autoFitView, reactFlowInstance, getActiveSubgraph, locateTrigger]);
 
   const onNodeClick = useCallback(
     (_: React.MouseEvent, node: Node) => {
@@ -215,8 +214,6 @@ function GraphCanvas() {
     clearHighlight();
   }, [selectOp, clearHighlight]);
 
-  const handleFitView = () => reactFlowInstance.fitView({ padding: 0.1, duration: 400 });
-
   if (!graphData) {
     return (
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, color: 'var(--text-muted)' }}>
@@ -240,7 +237,7 @@ function GraphCanvas() {
   }
 
   return (
-    <div style={{ width: '100%', height: '100%' }}>
+    <div className={highContrastColors ? 'graph-canvas graph-canvas--high-contrast' : 'graph-canvas'} style={{ width: '100%', height: '100%' }}>
       {(layoutLoading || isLoading) && (
         <div className="layout-loader">
           <div className="spinner" />
@@ -300,14 +297,14 @@ function GraphCanvas() {
 }
 
 export default function GraphPage() {
-  const [minimapVisible, setMinimapVisible] = useState(true);
+  const [minimapVisible] = useState(true);
   const fitViewRef = useRef<(() => void) | null>(null);
 
   return (
     <>
       <GraphToolbar
         onFitView={() => fitViewRef.current?.()}
-        onToggleMinimap={() => setMinimapVisible((v) => !v)}
+        onToggleMinimap={() => undefined}
         minimapVisible={minimapVisible}
       />
       <div style={{ flex: 1, minHeight: 0, width: '100%', position: 'relative' }}>

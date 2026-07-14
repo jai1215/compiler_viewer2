@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "subgraphs": [
+    {
+      "name": "MobileBERT",
+      "description": "MobileBERT - A compact transformer model for NLP tasks",
+      "input_names": [
+        "input_ids"
+      ],
+      "output_names": [
+        "predictions"
+      ],
+      "operations": [
+        {
+          "id": "op_0",
+          "type": "RESHAPE",
+          "name": "input_reshape",
+          "index": 0,
+          "inputs": [],
+          "outputs": [
+            "tensor_0"
+          ]
+        },
+        {
+          "id": "op_1",
+          "type": "EMBEDDING_LOOKUP",
+          "name": "embedding_lookup",
+          "index": 1,
+          "inputs": [
+            "tensor_0"
+          ],
+          "outputs": [
+            "tensor_1"
+          ]
+        },
+        {
+          "id": "op_2",
+          "type": "FULLY_CONNECTED",
+          "name": "embedding_projection",
+          "index": 2,
+          "inputs": [
+            "tensor_1"
+          ],
+          "outputs": [
+            "tensor_2"
+          ]
+        },
+        {
+          "id": "op_3",
+          "type": "FULLY_CONNECTED",
+          "name": "attention_query",
+          "index": 3,
+          "inputs": [
+            "tensor_2"
+          ],
+          "outputs": [
+            "tensor_3"
+          ]
+        },
+        {
+          "id": "op_4",
+          "type": "FULLY_CONNECTED",
+          "name": "attention_key",
+          "index": 4,
+          "inputs": [
+            "tensor_2"
+          ],
+          "outputs": [
+            "tensor_4"
+          ]
+        },
+        {
+          "id": "op_5",
+          "type": "FULLY_CONNECTED",
+          "name": "attention_value",
+          "index": 5,
+          "inputs": [
+            "tensor_2"
+          ],
+          "outputs": [
+            "tensor_5"
+          ]
+        },
+        {
+          "id": "op_6",
+          "type": "FULLY_CONNECTED",
+          "name": "attention_output",
+          "index": 6,
+          "inputs": [
+            "tensor_3",
+            "tensor_4",
+            "tensor_5"
+          ],
+          "outputs": [
+            "tensor_6"
+          ]
+        },
+        {
+          "id": "op_7",
+          "type": "ADD",
+          "name": "residual_connection",
+          "index": 7,
+          "inputs": [
+            "tensor_2",
+            "tensor_6"
+          ],
+          "outputs": [
+            "tensor_7"
+          ]
+        },
+        {
+          "id": "op_8",
+          "type": "FULLY_CONNECTED",
+          "name": "feed_forward",
+          "index": 8,
+          "inputs": [
+            "tensor_7"
+          ],
+          "outputs": [
+            "tensor_8"
+          ]
+        },
+        {
+          "id": "op_9",
+          "type": "RELU",
+          "name": "activation",
+          "index": 9,
+          "inputs": [
+            "tensor_8"
+          ],
+          "outputs": [
+            "tensor_9"
+          ]
+        },
+        {
+          "id": "op_10",
+          "type": "FULLY_CONNECTED",
+          "name": "output_projection",
+          "index": 10,
+          "inputs": [
+            "tensor_9"
+          ],
+          "outputs": [
+            "tensor_10"
+          ]
+        },
+        {
+          "id": "op_11",
+          "type": "ADD",
+          "name": "output_residual",
+          "index": 11,
+          "inputs": [
+            "tensor_7",
+            "tensor_10"
+          ],
+          "outputs": [
+            "tensor_11"
+          ]
+        },
+        {
+          "id": "op_12",
+          "type": "FULLY_CONNECTED",
+          "name": "classifier",
+          "index": 12,
+          "inputs": [
+            "tensor_11"
+          ],
+          "outputs": [
+            "predictions"
+          ]
+        }
+      ],
+      "tensors": [
+        {
+          "id": "input_ids",
+          "name": "input_ids",
+          "shape": [
+            1,
+            128
+          ],
+          "dtype": "INT32",
+          "producer": null,
+          "consumers": [
+            "op_0"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_0",
+          "name": "reshaped_input",
+          "shape": [
+            128
+          ],
+          "dtype": "INT32",
+          "producer": "op_0",
+          "consumers": [
+            "op_1"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_1",
+          "name": "embedding",
+          "shape": [
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_1",
+          "consumers": [
+            "op_2"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_2",
+          "name": "embedding_proj",
+          "shape": [
+            1,
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_2",
+          "consumers": [
+            "op_3",
+            "op_4",
+            "op_5",
+            "op_7"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_3",
+          "name": "query",
+          "shape": [
+            1,
+            128,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_3",
+          "consumers": [
+            "op_6"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_4",
+          "name": "key",
+          "shape": [
+            1,
+            128,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_4",
+          "consumers": [
+            "op_6"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_5",
+          "name": "value",
+          "shape": [
+            1,
+            128,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_5",
+          "consumers": [
+            "op_6"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_6",
+          "name": "attention",
+          "shape": [
+            1,
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_6",
+          "consumers": [
+            "op_7"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_7",
+          "name": "residual_1",
+          "shape": [
+            1,
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_7",
+          "consumers": [
+            "op_8",
+            "op_11"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_8",
+          "name": "ff_hidden",
+          "shape": [
+            1,
+            128,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_8",
+          "consumers": [
+            "op_9"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_9",
+          "name": "ff_activated",
+          "shape": [
+            1,
+            128,
+            2048
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_9",
+          "consumers": [
+            "op_10"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_10",
+          "name": "ff_output",
+          "shape": [
+            1,
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_10",
+          "consumers": [
+            "op_11"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "tensor_11",
+          "name": "encoder_output",
+          "shape": [
+            1,
+            128,
+            512
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_11",
+          "consumers": [
+            "op_12"
+          ],
+          "is_constant": false
+        },
+        {
+          "id": "predictions",
+          "name": "predictions",
+          "shape": [
+            1,
+            2
+          ],
+          "dtype": "FLOAT32",
+          "producer": "op_12",
+          "consumers": [],
+          "is_constant": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,22 +1,24 @@
-import { type Node, type Edge } from '@xyflow/react';
+import type { Node, Edge } from '@xyflow/react';
 import type { Subgraph } from '../types/graph';
 import type { OpNodeData } from '../components/graph/OperationNode';
 import type { TensorNodeData } from '../components/graph/TensorNode';
+
+export type GraphNode = Node<Record<string, unknown>>;
+export type GraphEdge = Edge<Record<string, unknown>>;
 
 interface BuildOptions {
   showTensorsAsNodes: boolean;
   showConstantTensors: boolean;
   orthogonalEdges: boolean;
-  edgeThickness: number;
 }
 
 export function buildGraphNodesAndEdges(
   subgraph: Subgraph | undefined,
   options: BuildOptions
-): { rawNodes: Node[]; rawEdges: Edge[] } {
+): { rawNodes: GraphNode[]; rawEdges: GraphEdge[] } {
   if (!subgraph) return { rawNodes: [], rawEdges: [] };
 
-  const { showTensorsAsNodes, showConstantTensors, orthogonalEdges, edgeThickness } = options;
+  const { showTensorsAsNodes, showConstantTensors, orthogonalEdges } = options;
 
   const inputTensorIds = new Set(subgraph.inputs);
   const outputTensorIds = new Set(subgraph.outputs);
@@ -28,7 +30,7 @@ export function buildGraphNodesAndEdges(
 
   const tensorById = new Map(subgraph.tensors.map((t) => [t.id, t]));
 
-  const rawNodes: Node[] = subgraph.operations.map((op) => {
+  const rawNodes: GraphNode[] = subgraph.operations.map((op) => {
     const inputShapes = op.inputs.map((tid) => tensorById.get(tid)?.shape ?? []);
     const outputShapes = op.outputs.map((tid) => tensorById.get(tid)?.shape ?? []);
 
@@ -52,7 +54,7 @@ export function buildGraphNodesAndEdges(
     };
   });
 
-  const rawEdges: Edge[] = [];
+  const rawEdges: GraphEdge[] = [];
   const edgeSet = new Set<string>();
 
   if (showTensorsAsNodes) {
@@ -91,7 +93,7 @@ export function buildGraphNodesAndEdges(
             type: orthogonalEdges ? 'step' : 'default',
             data: { tensorId: tensor.id },
             animated: false,
-            style: { stroke: 'var(--edge-default)', strokeWidth: edgeThickness },
+            style: { stroke: 'var(--edge-default)' },
           });
         }
       }
@@ -108,7 +110,7 @@ export function buildGraphNodesAndEdges(
             type: orthogonalEdges ? 'step' : 'default',
             data: { tensorId: tensor.id },
             animated: false,
-            style: { stroke: 'var(--edge-default)', strokeWidth: edgeThickness },
+            style: { stroke: 'var(--edge-default)' },
           });
         }
       }
@@ -128,7 +130,7 @@ export function buildGraphNodesAndEdges(
           type: orthogonalEdges ? 'step' : 'default',
           data: { tensorId: tensor.id, tensorName: tensor.name, shape: tensor.shape, dtype: tensor.dtype },
           animated: false,
-          style: { stroke: 'var(--edge-default)', strokeWidth: edgeThickness },
+          style: { stroke: 'var(--edge-default)' },
         });
       }
     }
