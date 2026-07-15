@@ -3,16 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useProjectStore } from '../../stores/projectStore';
 import { useGraphStore } from '../../stores/graphStore';
-import { FolderOpen, FileJson, ArrowRight, Loader2 } from 'lucide-react';
+import { FolderOpen, FileJson, ArrowRight, Loader2, Cpu } from 'lucide-react';
 
 const SAMPLE_PATHS = [
-  { label: 'ResNet-50 (samples)', path: 'c:/project/graph_viewer/samples/resnet50' },
-  { label: 'ResNet-50 JSON', path: 'c:/project/graph_viewer/samples/resnet50/graph.json' },
-  { label: 'MobileNet (samples)', path: 'c:/project/graph_viewer/samples/mobilenet' },
-  { label: 'MobileNet V1 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v1_1.0_224_quant.json' },
-  { label: 'MobileNet V2 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v2_1.0_224.json' },
-  { label: 'MobileBERT (Transformer)', path: 'c:/project/graph_viewer/samples/mobilebert' },
-  { label: 'MobileBERT JSON', path: 'c:/project/graph_viewer/samples/mobilebert/mobilebert.json' },
+  // JSON samples
+  { label: 'ResNet-50 JSON', path: 'c:/project/graph_viewer/samples/resnet50/graph.json', icon: '📄' },
+  { label: 'MobileNet V1 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v1_1.0_224_quant.json', icon: '📄' },
+  { label: 'MobileNet V2 JSON', path: 'c:/project/graph_viewer/samples/mobilenet/mobilenet_v2_1.0_224.json', icon: '📄' },
+  { label: 'MobileBERT JSON', path: 'c:/project/graph_viewer/samples/mobilebert/mobilebert.json', icon: '📄' },
+  // ExecuTorch samples
+  { label: 'ExecuTorch MobileNet (sample)', path: 'c:/project/graph_viewer/samples/executorch/mobilenet_v2.pte', icon: '⚡' },
+  { label: 'ExecuTorch Graph JSON (converted)', path: 'c:/project/graph_viewer/samples/executorch/graph.json', icon: '⚡' },
+  // Workspace directories
+  { label: 'ResNet-50 (workspace)', path: 'c:/project/graph_viewer/samples/resnet50', icon: '📁' },
+  { label: 'MobileNet (workspace)', path: 'c:/project/graph_viewer/samples/mobilenet', icon: '📁' },
+  { label: 'MobileBERT (workspace)', path: 'c:/project/graph_viewer/samples/mobilebert', icon: '📁' },
 ];
 
 export default function ProjectPage() {
@@ -42,10 +47,12 @@ export default function ProjectPage() {
         setGraphLoading(true);
         const res = await api.loadGraph(info.graph_json_path);
         setGraphData(res.data, res.path);
-        setSuccess(`Opened workspace: ${info.name}. Graph loaded (${res.data.subgraphs[0]?.operations.length ?? 0} ops).`);
+        const format = res.data.model?.format ?? '';
+        const formatBadge = format ? ` [${format}]` : '';
+        setSuccess(`Opened workspace: ${info.name}${formatBadge}. Graph loaded (${res.data.subgraphs[0]?.operations.length ?? 0} ops).`);
         setTimeout(() => navigate('/graph'), 600);
       } else {
-        setSuccess(`Workspace opened: ${info.name}. No graph.json found – enter the JSON path below.`);
+        setSuccess(`Workspace opened: ${info.name}. No graph file found – enter the path below.`);
       }
     } catch (e: unknown) {
       setError((e as Error).message);
@@ -70,10 +77,12 @@ export default function ProjectPage() {
       setGraphLoading(true);
       const res = await api.loadGraph(path);
       setGraphData(res.data, res.path);
-      setGraphLoading(false); // clear loading state
+      setGraphLoading(false);
 
       const opCount = res.data.subgraphs[0]?.operations.length ?? 0;
-      setSuccess(`Graph loaded: ${opCount} operations.`);
+      const format = res.data.model?.format ?? '';
+      const formatBadge = format ? ` [${format}]` : '';
+      setSuccess(`Graph loaded${formatBadge}: ${opCount} operations.`);
       setTimeout(() => navigate('/graph'), 600);
     } catch (e: unknown) {
       setGraphLoading(false);
@@ -124,21 +133,26 @@ export default function ProjectPage() {
           <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
         </div>
 
-        {/* Direct JSON path */}
+        {/* Direct file path: JSON / PTE / PT */}
         <div className="input-group">
           <label className="input-group__label" htmlFor="json-path">
             <FileJson size={12} style={{ display: 'inline', marginRight: 4 }} />
-            graph.json Path
+            Model File Path
           </label>
           <input
             id="json-path"
             type="text"
             className="path-input"
-            placeholder="/shared/workspace/user_a/project_x/viewer/graph.json"
+            placeholder="path/to/graph.json  |  model.pte  |  model.pt"
             value={jsonPath}
             onChange={(e) => setJsonPath(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleLoadJson()}
           />
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'flex', gap: 8 }}>
+            <span style={{ background: 'var(--bg-hover)', borderRadius: 4, padding: '1px 6px' }}>📄 .json</span>
+            <span style={{ background: 'var(--bg-hover)', borderRadius: 4, padding: '1px 6px' }}>⚡ .pte (ExecuTorch)</span>
+            <span style={{ background: 'var(--bg-hover)', borderRadius: 4, padding: '1px 6px' }}>🔥 .pt (PyTorch)</span>
+          </div>
         </div>
         <div className="project-actions">
           <button
@@ -146,8 +160,8 @@ export default function ProjectPage() {
             onClick={handleLoadJson}
             disabled={isLoading || !jsonPath.trim()}
           >
-            {isLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <FileJson size={14} />}
-            Load Graph JSON
+            {isLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Cpu size={14} />}
+            Load Model File
           </button>
         </div>
 
@@ -165,15 +179,18 @@ export default function ProjectPage() {
         <div className="sample-hint">
           <div className="sample-hint__title">Sample Data</div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
-            Use these paths to try sample models:
+            Click to fill the path. Supports <code>.json</code>, <code>.pte</code>, <code>.pt</code>.
           </div>
           {SAMPLE_PATHS.map((s) => (
             <div key={s.path}>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>{s.label}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span>{s.icon}</span> {s.label}
+              </div>
               <div
                 className="sample-hint__path"
                 onClick={() => {
-                  if (s.path.endsWith('.json')) setJsonPath(s.path);
+                  const ext = s.path.split('.').pop()?.toLowerCase() ?? '';
+                  if (ext === 'json' || ext === 'pte' || ext === 'pt') setJsonPath(s.path);
                   else setWorkspacePath(s.path);
                 }}
                 title="Click to use this path"

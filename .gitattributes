@@ -1,0 +1,49 @@
+# Normalize line endings to LF in the repository
+* text=auto eol=lf
+
+# Python
+*.py text eol=lf
+
+# TypeScript / JavaScript / HTML / CSS
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+
+# Data / config
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.fbs text eol=lf
+
+# Shell scripts
+*.sh text eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary — no line-ending conversion
+*.tflite binary
+*.pte binary
+*.pt binary
+*.pth
+*.ckpt binary
+*.bin binary
+*.onnx binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary

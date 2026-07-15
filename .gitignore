@@ -1,21 +1,35 @@
+# ──────────────────────────────────────────────
 # Python
+# ──────────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *$py.class
 venv/
-.env
 .venv/
 env/
+.env
+.env.*
 pip-log.txt
 pip-delete-this-directory.txt
+*.egg-info/
+dist/
+*.dist-info/
 
-# Node
+# ──────────────────────────────────────────────
+# Node / Frontend
+# ──────────────────────────────────────────────
 node_modules/
 dist/
 build/
 .npm/
+# Vite cache
+frontend/.vite/
+# TypeScript build info
+*.tsbuildinfo
 
-# IDE / OS
+# ──────────────────────────────────────────────
+# IDE / Editor / OS
+# ──────────────────────────────────────────────
 .vscode/
 .idea/
 *.suo
@@ -25,9 +39,34 @@ build/
 *.sw?
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Data / Models
+# ──────────────────────────────────────────────
+# Model / Binary files (large — do not commit)
+# ──────────────────────────────────────────────
+# TFLite
 *.tflite
+# ExecuTorch
+*.pte
+# PyTorch checkpoints / TorchScript
+*.pt
+*.pth
+*.ckpt
+*.bin
+# ONNX
+*.onnx
+# Archive / extracted assets
 *.zip
+*.tar.gz
 __MACOSX/
 extracted/
+
+# ──────────────────────────────────────────────
+# Generated / derived files
+# ──────────────────────────────────────────────
+# Large synthesised sample graphs (re-generate with tools/generate_*.py)
+samples/executorch/graph.json
+# Scratch / temp files from tools
+*.tmp
+*.temp
+

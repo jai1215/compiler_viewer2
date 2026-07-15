@@ -7,6 +7,9 @@ from services.file_service import find_graph_json, read_json_file
 
 router = APIRouter(prefix="/api/project", tags=["project"])
 
+# File types that can be loaded directly as a project
+MODEL_EXTENSIONS = {".json", ".pte", ".pt"}
+
 
 class OpenProjectRequest(BaseModel):
     path: str
@@ -25,15 +28,15 @@ async def open_project(req: OpenProjectRequest) -> ProjectInfo:
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"Path not found: {req.path}")
 
-    # If it's a JSON file directly, treat as graph.json
-    if p.is_file() and p.suffix.lower() == ".json":
+    # If it's a model file directly, treat it as the graph source
+    if p.is_file() and p.suffix.lower() in MODEL_EXTENSIONS:
         return ProjectInfo(
             path=str(p.parent),
             name=p.stem,
             graph_json_path=str(p),
         )
 
-    # Directory: look for manifest or default graph.json
+    # Directory: look for manifest or default graph.json / model file
     manifest = None
     name = p.name
 
@@ -54,9 +57,15 @@ async def open_project(req: OpenProjectRequest) -> ProjectInfo:
 
 @router.get("/list-json")
 async def list_json_files(dir_path: str):
-    """List JSON files in a directory for browsing."""
+    """List graph-compatible files (JSON, .pte, .pt) in a directory."""
     p = Path(dir_path)
     if not p.exists() or not p.is_dir():
         raise HTTPException(status_code=404, detail="Directory not found")
-    files = [str(f) for f in p.rglob("*.json") if f.is_file()]
+
+    files: list[str] = []
+    for ext in ("*.json", "*.pte", "*.pt"):
+        files.extend(str(f) for f in p.rglob(ext) if f.is_file())
+
+    # Deduplicate and sort
+    files = sorted(set(files))
     return {"files": files[:100]}  # cap at 100
