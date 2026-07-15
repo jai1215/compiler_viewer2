@@ -176,8 +176,8 @@ def _find_flatbuffer_start(buf: bytes) -> int:
             fb_offset = _read_u64(buf, 8)
             return int(fb_offset)
 
-    # Standard FlatBuffer with ET-M identifier
-    if buf[4:8] == ET_FB_IDENTIFIER:
+    # Standard FlatBuffer with ET-M or ET12 identifier
+    if buf[4:8] in (ET_FB_IDENTIFIER, b"ET12"):
         return 0
 
     # Fallback: try treating the whole buffer as standard FlatBuffer
@@ -203,6 +203,62 @@ class ExecuTorchParser:
         self.program_offset = self.fb_start + root_ref
 
     # ---- public API --------------------------------------------------------
+
+    def _detect_plan_field_indices(self, plan_offset: int) -> dict:
+        vtable_ref = _read_i32(self.buf, plan_offset)
+        vtable_offset = plan_offset - vtable_ref
+        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
+        num_slots = (vtable_size - 4) // 2
+
+        # Default for older version (8 slots)
+        mapping = {
+            "name": 0,
+            "values": 1,
+            "inputs": 2,
+            "outputs": 3,
+            "chains": 4,
+            "operators": 5,
+            "delegates": 6,
+            "non_const_buffer_sizes": 7,
+        }
+        # Newer version (9+ slots including ContainerMetaType at slot 1)
+        if num_slots >= 9:
+            mapping = {
+                "name": 0,
+                "values": 2,
+                "inputs": 3,
+                "outputs": 4,
+                "chains": 5,
+                "operators": 6,
+                "delegates": 7,
+                "non_const_buffer_sizes": 8,
+            }
+        return mapping
+
+    def _detect_tensor_field_indices(self, tensor_offset: int) -> dict:
+        vtable_ref = _read_i32(self.buf, tensor_offset)
+        vtable_offset = tensor_offset - vtable_ref
+        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
+        num_slots = (vtable_size - 4) // 2
+
+        # Default for older version
+        mapping = {
+            "scalar_type": 0,
+            "sizes": 2,
+            "dim_order": 3,
+            "requires_grad": 4,
+            "data_buffer_idx": 6,
+        }
+        # Newer version (10+ slots)
+        if num_slots >= 10:
+            mapping = {
+                "scalar_type": 0,
+                "sizes": 2,
+                "dim_order": 3,
+                "requires_grad": 4,
+                "data_buffer_idx": 5,
+            }
+        return mapping
 
     def parse(self) -> dict:
         prog_offset = self.program_offset
@@ -292,23 +348,53 @@ class ExecuTorchParser:
         return result
 
     def _parse_execution_plan(self, idx: int, plan_offset: int) -> dict:
-        """
-        ExecutionPlan fields:
-          0: name (string)
-          1: values ([EValue])
-          2: inputs ([int])
-          3: outputs ([int])
-          4: chains ([Chain])
-          5: operators ([Operator])
-          6: delegates ([BackendDelegate])
-          7: non_const_buffer_sizes ([int64])
-        """
-        name = self._get_string(plan_offset, 0) or f"subgraph_{idx}"
-        evalues_raw = self._parse_evalues(plan_offset)
-        inputs_idx = self._get_vector_of_i32(plan_offset, 2)
-        outputs_idx = self._get_vector_of_i32(plan_offset, 3)
-        operators = self._parse_operators(plan_offset)
-        chains = self._parse_chains(plan_offset)
+        plan_map = self._detect_plan_field_indices(plan_offset)
+        
+        # Configure EValue val type mapping dynamically based on schema version
+        vtable_ref = _read_i32(self.buf, plan_offset)
+        vtable_offset = plan_offset - vtable_ref
+        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
+        num_slots = (vtable_size - 4) // 2
+
+        if num_slots >= 9:
+            # Newer version (matching KernelTypes)
+            self.evalue_val_type = {
+                0: "None",
+                1: "Null",
+                2: "Int",
+                3: "Bool",
+                4: "Double",
+                5: "Tensor",
+                6: "String",
+                7: "IntList",
+                8: "DoubleList",
+                9: "BoolList",
+                10: "TensorList",
+                11: "OptionalTensorList",
+            }
+        else:
+            # Older version
+            self.evalue_val_type = {
+                0: "None",
+                1: "Tensor",
+                2: "String",
+                3: "Double",
+                4: "Int",
+                5: "Bool",
+                6: "BoolList",
+                7: "DoubleList",
+                8: "IntList",
+                9: "TensorList",
+                10: "RawList",
+                11: "OptionalTensorList",
+            }
+
+        name = self._get_string(plan_offset, plan_map["name"]) or f"subgraph_{idx}"
+        evalues_raw = self._parse_evalues(plan_offset, plan_map["values"])
+        inputs_idx = self._get_vector_of_i32(plan_offset, plan_map["inputs"])
+        outputs_idx = self._get_vector_of_i32(plan_offset, plan_map["outputs"])
+        operators = self._parse_operators(plan_offset, plan_map["operators"])
+        chains = self._parse_chains(plan_offset, plan_map["chains"])
 
         # Build tensors: only EValues whose type == Tensor
         tensor_evalues = {
@@ -426,13 +512,13 @@ class ExecuTorchParser:
 
     # ---- Operators --------------------------------------------------------
 
-    def _parse_operators(self, plan_offset: int) -> list[dict]:
+    def _parse_operators(self, plan_offset: int, field_id: int = 5) -> list[dict]:
         """
         Operator fields:
           0: name (string)
           1: overload (string)
         """
-        op_offsets = self._get_vector_of_offsets(plan_offset, 5)
+        op_offsets = self._get_vector_of_offsets(plan_offset, field_id)
         result = []
         for op_off in op_offsets:
             name = self._get_string(op_off, 0) or "unknown"
@@ -442,14 +528,14 @@ class ExecuTorchParser:
 
     # ---- Chains and Instructions ------------------------------------------
 
-    def _parse_chains(self, plan_offset: int) -> list[dict]:
+    def _parse_chains(self, plan_offset: int, field_id: int = 4) -> list[dict]:
         """
         Chain fields:
           0: inputs ([int])
           1: outputs ([int])
           2: instructions ([Instruction])
         """
-        chain_offsets = self._get_vector_of_offsets(plan_offset, 4)
+        chain_offsets = self._get_vector_of_offsets(plan_offset, field_id)
         result = []
         for chain_off in chain_offsets:
             inputs = self._get_vector_of_i32(chain_off, 0)
@@ -517,13 +603,13 @@ class ExecuTorchParser:
 
     # ---- EValues ----------------------------------------------------------
 
-    def _parse_evalues(self, plan_offset: int) -> list[dict]:
+    def _parse_evalues(self, plan_offset: int, values_field_id: int = 1) -> list[dict]:
         """
         EValue fields:
           0: val type (ubyte union tag)
           1: val data (union)
         """
-        ev_offsets = self._get_vector_of_offsets(plan_offset, 1)
+        ev_offsets = self._get_vector_of_offsets(plan_offset, values_field_id)
         result = []
         for ev_idx, ev_off in enumerate(ev_offsets):
             val_type_fo = self._get_field_offset(ev_off, 0)
@@ -534,7 +620,7 @@ class ExecuTorchParser:
                 continue
 
             val_type_tag = _read_u8(self.buf, val_type_fo)
-            val_type = EVALUE_VAL_TYPE.get(val_type_tag, f"Unknown_{val_type_tag}")
+            val_type = getattr(self, "evalue_val_type", EVALUE_VAL_TYPE).get(val_type_tag, f"Unknown_{val_type_tag}")
 
             ev_data: dict = {"val_type": val_type, "name": f"val_{ev_idx}"}
 
@@ -550,25 +636,13 @@ class ExecuTorchParser:
         return result
 
     def _parse_tensor(self, tensor_offset: int, ev_idx: int) -> dict:
-        """
-        Tensor fields:
-          0: scalar_type (int8 / ScalarType)
-          1: storage_offset (int32)
-          2: sizes ([int32])
-          3: dim_order ([ubyte])
-          4: requires_grad (bool)
-          5: layout (int8)
-          6: data_buffer_idx (int32)
-          7: allocation_info (AllocationDetails)
-          8: shape_dynamism (int8)
-          9: extra_tensor_info (ExtraTensorInfo)
-        """
-        scalar_type = self._get_scalar_i8(tensor_offset, 0)
+        tensor_map = self._detect_tensor_field_indices(tensor_offset)
+        scalar_type = self._get_scalar_i8(tensor_offset, tensor_map["scalar_type"])
         dtype = SCALAR_TYPE_MAP.get(scalar_type or 6, "FLOAT32")
-        sizes = self._get_vector_of_i32(tensor_offset, 2)
-        dim_order = self._get_vector_of_u8(tensor_offset, 3)
-        requires_grad = self._get_scalar_bool(tensor_offset, 4)
-        data_buffer_idx = self._get_scalar_i32(tensor_offset, 6) or 0
+        sizes = self._get_vector_of_i32(tensor_offset, tensor_map["sizes"])
+        dim_order = self._get_vector_of_u8(tensor_offset, tensor_map["dim_order"])
+        requires_grad = self._get_scalar_bool(tensor_offset, tensor_map["requires_grad"])
+        data_buffer_idx = self._get_scalar_i32(tensor_offset, tensor_map["data_buffer_idx"]) or 0
         is_constant = (data_buffer_idx != 0)
 
         return {
