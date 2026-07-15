@@ -201,29 +201,47 @@ class ExecuTorchParser:
         # FlatBuffer root offset is a u32 at the very start of the FB data
         root_ref = _read_u32(buf, self.fb_start)
         self.program_offset = self.fb_start + root_ref
+        self.is_newer_schema = self._detect_schema_version()
+
+    def _detect_schema_version(self) -> bool:
+        # Get first ExecutionPlan offset
+        # Program slot 1 (Offset 6) is ExecutionPlan vector
+        try:
+            # Simple vtable lookup for ExecutionPlan vector
+            vtable_ref = _read_i32(self.buf, self.program_offset)
+            vtable_pos = self.program_offset - vtable_ref
+            
+            # Read vector offset slot (slot 1 -> Offset 6)
+            offset_val = struct.unpack_from('<H', self.buf, vtable_pos + 6)[0]
+            if offset_val == 0:
+                return False
+            
+            plan_vec_pos = self.program_offset + offset_val
+            plan_vec_ref = _read_u32(self.buf, plan_vec_pos)
+            plan_vec_data_pos = plan_vec_pos + plan_vec_ref
+            
+            plan_len = _read_u32(self.buf, plan_vec_data_pos)
+            if plan_len == 0:
+                return False
+                
+            plan_table_ref = _read_u32(self.buf, plan_vec_data_pos + 4)
+            plan_table_pos = plan_vec_data_pos + 4 + plan_table_ref
+            
+            # Read ExecutionPlan vtable size
+            plan_vtable_ref = _read_i32(self.buf, plan_table_pos)
+            plan_vtable_pos = plan_table_pos - plan_vtable_ref
+            plan_vtable_size = struct.unpack_from("<H", self.buf, plan_vtable_pos)[0]
+            num_slots = (plan_vtable_size - 4) // 2
+            
+            return num_slots >= 9
+        except Exception:
+            return False
 
     # ---- public API --------------------------------------------------------
 
     def _detect_plan_field_indices(self, plan_offset: int) -> dict:
-        vtable_ref = _read_i32(self.buf, plan_offset)
-        vtable_offset = plan_offset - vtable_ref
-        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
-        num_slots = (vtable_size - 4) // 2
-
-        # Default for older version (8 slots)
-        mapping = {
-            "name": 0,
-            "values": 1,
-            "inputs": 2,
-            "outputs": 3,
-            "chains": 4,
-            "operators": 5,
-            "delegates": 6,
-            "non_const_buffer_sizes": 7,
-        }
-        # Newer version (9+ slots including ContainerMetaType at slot 1)
-        if num_slots >= 9:
-            mapping = {
+        if self.is_newer_schema:
+            return {
                 "name": 0,
                 "values": 2,
                 "inputs": 3,
@@ -233,32 +251,35 @@ class ExecuTorchParser:
                 "delegates": 7,
                 "non_const_buffer_sizes": 8,
             }
-        return mapping
+        else:
+            return {
+                "name": 0,
+                "values": 1,
+                "inputs": 2,
+                "outputs": 3,
+                "chains": 4,
+                "operators": 5,
+                "delegates": 6,
+                "non_const_buffer_sizes": 7,
+            }
 
     def _detect_tensor_field_indices(self, tensor_offset: int) -> dict:
-        vtable_ref = _read_i32(self.buf, tensor_offset)
-        vtable_offset = tensor_offset - vtable_ref
-        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
-        num_slots = (vtable_size - 4) // 2
-
-        # Default for older version
-        mapping = {
-            "scalar_type": 0,
-            "sizes": 2,
-            "dim_order": 3,
-            "requires_grad": 4,
-            "data_buffer_idx": 6,
-        }
-        # Newer version (10+ slots)
-        if num_slots >= 10:
-            mapping = {
+        if self.is_newer_schema:
+            return {
                 "scalar_type": 0,
                 "sizes": 2,
                 "dim_order": 3,
                 "requires_grad": 4,
                 "data_buffer_idx": 5,
             }
-        return mapping
+        else:
+            return {
+                "scalar_type": 0,
+                "sizes": 2,
+                "dim_order": 3,
+                "requires_grad": 4,
+                "data_buffer_idx": 6,
+            }
 
     def parse(self) -> dict:
         prog_offset = self.program_offset
@@ -351,12 +372,7 @@ class ExecuTorchParser:
         plan_map = self._detect_plan_field_indices(plan_offset)
         
         # Configure EValue val type mapping dynamically based on schema version
-        vtable_ref = _read_i32(self.buf, plan_offset)
-        vtable_offset = plan_offset - vtable_ref
-        vtable_size = struct.unpack_from("<H", self.buf, vtable_offset)[0]
-        num_slots = (vtable_size - 4) // 2
-
-        if num_slots >= 9:
+        if self.is_newer_schema:
             # Newer version (matching KernelTypes)
             self.evalue_val_type = {
                 0: "None",
