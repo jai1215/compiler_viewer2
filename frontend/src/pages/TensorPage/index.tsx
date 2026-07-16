@@ -69,10 +69,10 @@ export default function TensorPage() {
             {/* Dtype filter */}
             <select
               style={{
-                background: 'var(--bg-base)',
-                border: '1px solid var(--border)',
+                background: '#111827',
+                border: '1px solid #334155',
                 borderRadius: 4,
-                color: 'var(--text-secondary)',
+                color: '#cbd5e1',
                 fontSize: 11,
                 padding: '3px 6px',
               }}
@@ -86,10 +86,10 @@ export default function TensorPage() {
             {/* Constant filter */}
             <select
               style={{
-                background: 'var(--bg-base)',
-                border: '1px solid var(--border)',
+                background: '#111827',
+                border: '1px solid #334155',
                 borderRadius: 4,
-                color: 'var(--text-secondary)',
+                color: '#cbd5e1',
                 fontSize: 11,
                 padding: '3px 6px',
               }}

@@ -69,7 +69,7 @@ export const useGraphStore = create<GraphState>((set, get) => ({
   showConstantTensors: false,
   orthogonalEdges: false,
   autoFitView: true,
-  highContrastColors: false,
+  highContrastColors: true,
   locateTrigger: 0,
 
   setGraphData: (data, path) =>

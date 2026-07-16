@@ -34,10 +34,10 @@ export default function TensorDetail({ tensor, tab }: Props) {
     <div>
       {/* Header */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', wordBreak: 'break-all' }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: '#f8fafc', wordBreak: 'break-all' }}>
           {tensor.name || tensor.id}
         </div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
+        <div style={{ fontSize: 11, color: '#cbd5e1', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
           {tensor.id}
         </div>
       </div>

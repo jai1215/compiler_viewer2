@@ -46,7 +46,7 @@ function OperationNode({ data }: NodeProps) {
       {d.isInput && <div className="op-node__io-badge op-node__io-badge--input">IN</div>}
       {d.isOutput && <div className="op-node__io-badge op-node__io-badge--output">OUT</div>}
 
-      <Handle type="target" position={Position.Top} style={{ opacity: 0.6 }} />
+      <Handle type="target" position={Position.Top} className="node-handle" />
 
       <div className="op-node__header">
         <div className="op-node__color-bar" style={{ background: color }} />
@@ -76,7 +76,7 @@ function OperationNode({ data }: NodeProps) {
         </div>
       )}
 
-      <Handle type="source" position={Position.Bottom} style={{ opacity: 0.6 }} />
+      <Handle type="source" position={Position.Bottom} className="node-handle" />
     </div>
   );
 }

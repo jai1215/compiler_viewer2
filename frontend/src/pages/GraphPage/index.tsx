@@ -19,12 +19,14 @@ import { useElkLayout } from '../../hooks/useElkLayout';
 import GraphToolbar from '../../components/graph/GraphToolbar';
 import OperationNode, { type OpNodeData } from '../../components/graph/OperationNode';
 import TensorNode, { type TensorNodeData } from '../../components/graph/TensorNode';
+import ElkEdge from '../../components/graph/ElkEdge';
 import { buildGraphNodesAndEdges, type GraphEdge, type GraphNode } from '../../utils/graphBuilder';
 import { getOpColor } from '../../types/graph';
 import { useNavigate } from 'react-router-dom';
 import { GitBranch, FolderOpen } from 'lucide-react';
 
 const nodeTypes = { operation: OperationNode, tensor: TensorNode };
+const edgeTypes = { elk: ElkEdge };
 
 function GraphCanvas() {
   const reactFlowInstance = useReactFlow();
@@ -77,9 +79,9 @@ function GraphCanvas() {
     setLayoutReady(false);
     setLayoutLoading(true);
 
-    layoutNodes(rawNodes, rawEdges).then((positioned) => {
+    layoutNodes(rawNodes, rawEdges).then(({ nodes: positioned, edges: routedEdges }) => {
       setNodes(positioned);
-      setEdges(rawEdges);
+      setEdges(routedEdges);
       setLayoutLoading(false);
       setLayoutReady(true);
       layoutDone.current = true;
@@ -255,6 +257,7 @@ function GraphCanvas() {
         onEdgeClick={onEdgeClick}
         onPaneClick={onPaneClick}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
         minZoom={0.02}
         maxZoom={4}

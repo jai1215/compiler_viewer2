@@ -49,8 +49,8 @@ export default function TensorNode({ data }: NodeProps) {
       {d.isModelInput && <div className="tensor-node__io-badge tensor-node__io-badge--input">MODEL INPUT</div>}
       {d.isModelOutput && <div className="tensor-node__io-badge tensor-node__io-badge--output">MODEL OUTPUT</div>}
 
-      <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
+      <Handle type="target" position={Position.Top} className="node-handle" />
+      <Handle type="source" position={Position.Bottom} className="node-handle" />
 
       <div className="tensor-node__content">
         <div className="tensor-node__name" title={d.name}>{d.name}</div>
