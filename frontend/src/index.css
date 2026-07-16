@@ -987,6 +987,62 @@ input, textarea {
   font-family: var(--font-mono);
 }
 
+/* ─────────────────────────────────────────────────────────────────────
+   MODEL IO TENSOR NODE
+   ───────────────────────────────────────────────────────────────────── */
+.tensor-node--model-input {
+  background: #f0f9ff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.15), var(--shadow-md) !important;
+}
+.tensor-node--model-input:hover {
+  border-color: #0369a1 !important;
+  box-shadow: 0 0 14px rgba(2, 132, 199, 0.3), var(--shadow-md) !important;
+}
+.tensor-node--model-input .tensor-node__name {
+  color: #0369a1 !important;
+}
+.tensor-node--model-input .tensor-node__shape {
+  color: #0284c7 !important;
+}
+
+.tensor-node--model-output {
+  background: #fdf2f8 !important;
+  border-color: #db2777 !important;
+  box-shadow: 0 0 10px rgba(219, 39, 119, 0.15), var(--shadow-md) !important;
+}
+.tensor-node--model-output:hover {
+  border-color: #be185d !important;
+  box-shadow: 0 0 14px rgba(219, 39, 119, 0.3), var(--shadow-md) !important;
+}
+.tensor-node--model-output .tensor-node__name {
+  color: #be185d !important;
+}
+.tensor-node--model-output .tensor-node__shape {
+  color: #db2777 !important;
+}
+
+.tensor-node__io-badge {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  font-size: 7px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+.tensor-node__io-badge--input {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.tensor-node__io-badge--output {
+  background: #fce7f3;
+  color: #be185d;
+  border: 1px solid #fbcfe8;
+}
+
 /* ReactFlow handles */
 .react-flow__handle {
   width: 6px;
@@ -1276,4 +1332,82 @@ input, textarea {
   --json-string: #a5d6ff;
   --json-boolean: #ff7b72;
   --json-null: var(--text-muted);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   RECENT PATHS SECTION
+   ───────────────────────────────────────────────────────────────────── */
+.recent-paths {
+  margin-top: 10px;
+  margin-bottom: 12px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.recent-paths__title {
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.recent-paths__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recent-paths__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-primary);
+  transition: all var(--transition);
+}
+
+.recent-paths__item:hover {
+  background: var(--bg-active);
+  border-color: var(--accent);
+}
+
+.recent-paths__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  margin-right: 8px;
+  text-align: left;
+}
+
+.recent-paths__delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.recent-paths__delete-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--error);
 }

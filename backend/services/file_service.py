@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Optional
 import jsonschema
+from services.adapter import GraphAdapter
 
 # Make tools/ importable from within the backend process
 _TOOLS_DIR = Path(__file__).parent.parent.parent / "tools"
@@ -38,7 +39,8 @@ def read_json_file(path: str) -> dict:
     if p.suffix.lower() != ".json":
         raise ValueError(f"Not a JSON file: {path}")
     with open(p, "r", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+        return GraphAdapter.adapt(data)
 
 
 # ---------------------------------------------------------------------------
@@ -64,10 +66,12 @@ def read_model_file(path: str) -> dict:
 
     if suffix == ".json":
         with open(p, "r", encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+            return GraphAdapter.adapt(data)
 
     if suffix in (".pte", ".pt"):
-        return _convert_model_to_graph(path)
+        data = _convert_model_to_graph(path)
+        return GraphAdapter.adapt(data)
 
     raise ValueError(
         f"Unsupported file type '{suffix}'. "

@@ -9,6 +9,8 @@ export interface TensorNodeData {
   shape: number[];
   dtype: string;
   isConstant: boolean;
+  isModelInput?: boolean;
+  isModelOutput?: boolean;
   dimmed: boolean;
   highlighted: boolean;
   selected: boolean;
@@ -23,17 +25,30 @@ export default function TensorNode({ data }: NodeProps) {
   else if (d.highlighted) cls += ' tensor-node--highlighted';
   else if (d.dimmed) cls += ' tensor-node--dimmed';
   if (d.isConstant) cls += ' tensor-node--constant';
+  if (d.isModelInput) cls += ' tensor-node--model-input';
+  if (d.isModelOutput) cls += ' tensor-node--model-output';
   if (highContrastColors) cls += ' tensor-node--high-contrast';
 
   const nodeStyle = highContrastColors
     ? {
-        backgroundColor: '#ecfdf5',
-        borderColor: '#10b981',
+        backgroundColor: d.isModelInput
+          ? '#e0f2fe'
+          : d.isModelOutput
+          ? '#fce7f3'
+          : '#ecfdf5',
+        borderColor: d.isModelInput
+          ? '#0284c7'
+          : d.isModelOutput
+          ? '#db2777'
+          : '#10b981',
       }
     : undefined;
 
   return (
     <div className={cls} style={{ position: 'relative', ...nodeStyle }}>
+      {d.isModelInput && <div className="tensor-node__io-badge tensor-node__io-badge--input">MODEL INPUT</div>}
+      {d.isModelOutput && <div className="tensor-node__io-badge tensor-node__io-badge--output">MODEL OUTPUT</div>}
+
       <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
       <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
 

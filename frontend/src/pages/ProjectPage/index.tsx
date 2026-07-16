@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useProjectStore } from '../../stores/projectStore';
 import { useGraphStore } from '../../stores/graphStore';
-import { FolderOpen, FileJson, ArrowRight, Loader2, Cpu } from 'lucide-react';
+import { FolderOpen, FileJson, ArrowRight, Loader2, Cpu, X, History } from 'lucide-react';
 
 const SAMPLE_PATHS = [
   // JSON samples
@@ -32,8 +32,58 @@ export default function ProjectPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const handleOpenWorkspace = async () => {
-    const path = workspacePath.trim();
+  const [recentWorkspaces, setRecentWorkspaces] = useState<string[]>([]);
+  const [recentFiles, setRecentFiles] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const ws = localStorage.getItem('recent_workspaces');
+      if (ws) setRecentWorkspaces(JSON.parse(ws));
+      const fl = localStorage.getItem('recent_files');
+      if (fl) setRecentFiles(JSON.parse(fl));
+    } catch (e) {
+      console.error('Failed to load recent paths', e);
+    }
+  }, []);
+
+  const addRecentWorkspace = (path: string) => {
+    setRecentWorkspaces((prev) => {
+      const filtered = prev.filter((p) => p !== path);
+      const next = [path, ...filtered].slice(0, 5);
+      localStorage.setItem('recent_workspaces', JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const addRecentFile = (path: string) => {
+    setRecentFiles((prev) => {
+      const filtered = prev.filter((p) => p !== path);
+      const next = [path, ...filtered].slice(0, 5);
+      localStorage.setItem('recent_files', JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const removeRecentWorkspace = (path: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRecentWorkspaces((prev) => {
+      const next = prev.filter((p) => p !== path);
+      localStorage.setItem('recent_workspaces', JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const removeRecentFile = (path: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRecentFiles((prev) => {
+      const next = prev.filter((p) => p !== path);
+      localStorage.setItem('recent_files', JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const handleOpenWorkspace = async (targetPath?: string) => {
+    const path = (targetPath ?? workspacePath).trim();
     if (!path) return;
     setIsLoading(true);
     setError(null);
@@ -42,6 +92,7 @@ export default function ProjectPage() {
     try {
       const info = await api.openProject(path);
       setProject(info);
+      addRecentWorkspace(path);
 
       if (info.graph_json_path) {
         setGraphLoading(true);
@@ -61,8 +112,8 @@ export default function ProjectPage() {
     }
   };
 
-  const handleLoadJson = async () => {
-    const path = jsonPath.trim();
+  const handleLoadJson = async (targetPath?: string) => {
+    const path = (targetPath ?? jsonPath).trim();
     if (!path) return;
     setIsLoading(true);
     setError(null);
@@ -72,6 +123,7 @@ export default function ProjectPage() {
       // Open project first
       const info = await api.openProject(path);
       setProject({ ...info, graph_json_path: path });
+      addRecentFile(path);
 
       // Load graph
       setGraphLoading(true);
@@ -116,10 +168,43 @@ export default function ProjectPage() {
             onKeyDown={(e) => e.key === 'Enter' && handleOpenWorkspace()}
           />
         </div>
+
+        {/* Recent Workspaces */}
+        {recentWorkspaces.length > 0 && (
+          <div className="recent-paths">
+            <div className="recent-paths__title">
+              <History size={10} style={{ marginRight: 4 }} />
+              Recent Workspaces
+            </div>
+            <div className="recent-paths__list">
+              {recentWorkspaces.map((path) => (
+                <div
+                  key={path}
+                  className="recent-paths__item"
+                  onClick={() => {
+                    setWorkspacePath(path);
+                    handleOpenWorkspace(path);
+                  }}
+                  title="Click to open this workspace"
+                >
+                  <span className="recent-paths__path">{path}</span>
+                  <button
+                    className="recent-paths__delete-btn"
+                    onClick={(e) => removeRecentWorkspace(path, e)}
+                    title="Remove from history"
+                  >
+                    <X size={10} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="project-actions">
           <button
             className="btn btn--primary"
-            onClick={handleOpenWorkspace}
+            onClick={() => handleOpenWorkspace()}
             disabled={isLoading || !workspacePath.trim()}
           >
             {isLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <FolderOpen size={14} />}
@@ -154,10 +239,43 @@ export default function ProjectPage() {
             <span style={{ background: 'var(--bg-hover)', borderRadius: 4, padding: '1px 6px' }}>🔥 .pt (PyTorch)</span>
           </div>
         </div>
+
+        {/* Recent Files */}
+        {recentFiles.length > 0 && (
+          <div className="recent-paths">
+            <div className="recent-paths__title">
+              <History size={10} style={{ marginRight: 4 }} />
+              Recent Files
+            </div>
+            <div className="recent-paths__list">
+              {recentFiles.map((path) => (
+                <div
+                  key={path}
+                  className="recent-paths__item"
+                  onClick={() => {
+                    setJsonPath(path);
+                    handleLoadJson(path);
+                  }}
+                  title="Click to load this file"
+                >
+                  <span className="recent-paths__path">{path}</span>
+                  <button
+                    className="recent-paths__delete-btn"
+                    onClick={(e) => removeRecentFile(path, e)}
+                    title="Remove from history"
+                  >
+                    <X size={10} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="project-actions">
           <button
             className="btn btn--secondary"
-            onClick={handleLoadJson}
+            onClick={() => handleLoadJson()}
             disabled={isLoading || !jsonPath.trim()}
           >
             {isLoading ? <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} /> : <Cpu size={14} />}

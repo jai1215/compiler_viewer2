@@ -75,6 +75,8 @@ export function buildGraphNodesAndEdges(
           shape: tensor.shape,
           dtype: tensor.dtype,
           isConstant,
+          isModelInput: inputTensorIds.has(tensor.id),
+          isModelOutput: outputTensorIds.has(tensor.id),
           dimmed: false,
           highlighted: false,
           selected: false,
@@ -116,9 +118,77 @@ export function buildGraphNodesAndEdges(
       }
     }
   } else {
-    // Original logic: tensors as edges directly between ops
+    // Model Input / Output Tensors are ALWAYS shown as nodes
+    for (const tensor of subgraph.tensors) {
+      const isModelInput = inputTensorIds.has(tensor.id);
+      const isModelOutput = outputTensorIds.has(tensor.id);
+
+      if (isModelInput || isModelOutput) {
+        rawNodes.push({
+          id: tensor.id,
+          type: 'tensor',
+          position: { x: 0, y: 0 },
+          data: {
+            tensorId: tensor.id,
+            name: tensor.name,
+            shape: tensor.shape,
+            dtype: tensor.dtype,
+            isConstant: tensor.producer === null,
+            isModelInput,
+            isModelOutput,
+            dimmed: false,
+            highlighted: false,
+            selected: false,
+          } as TensorNodeData,
+        });
+
+        // Edges: Model Input -> op
+        if (isModelInput) {
+          for (const consumerId of tensor.consumers) {
+            const eid = `${tensor.id}->${consumerId}`;
+            if (!edgeSet.has(eid)) {
+              edgeSet.add(eid);
+              rawEdges.push({
+                id: eid,
+                source: tensor.id,
+                target: consumerId,
+                type: orthogonalEdges ? 'step' : 'default',
+                data: { tensorId: tensor.id },
+                animated: false,
+                style: { stroke: 'var(--edge-default)' },
+              });
+            }
+          }
+        }
+
+        // Edges: op -> Model Output
+        if (isModelOutput && tensor.producer) {
+          const eid = `${tensor.producer}->${tensor.id}`;
+          if (!edgeSet.has(eid)) {
+            edgeSet.add(eid);
+            rawEdges.push({
+              id: eid,
+              source: tensor.producer,
+              target: tensor.id,
+              type: orthogonalEdges ? 'step' : 'default',
+              data: { tensorId: tensor.id },
+              animated: false,
+              style: { stroke: 'var(--edge-default)' },
+            });
+          }
+        }
+      }
+    }
+
+    // Original logic: tensors as edges directly between ops (excluding model inputs/outputs)
     for (const tensor of subgraph.tensors) {
       if (!tensor.producer) continue;
+      
+      const isModelInput = inputTensorIds.has(tensor.id);
+      const isModelOutput = outputTensorIds.has(tensor.id);
+      // Skip direct Op-to-Op edge if we already render this tensor as a separate Model IO node
+      if (isModelInput || isModelOutput) continue;
+
       for (const consumerId of tensor.consumers) {
         const eid = `${tensor.producer}->${consumerId}::${tensor.id}`;
         if (edgeSet.has(eid)) continue;
