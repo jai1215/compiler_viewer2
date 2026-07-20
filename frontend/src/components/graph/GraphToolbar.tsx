@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useGraphStore } from '../../stores/graphStore';
-import { Search, Filter, Maximize2, Map, X, Settings } from 'lucide-react';
+import { Search, Filter, Maximize2, Map, X, Settings, Layers } from 'lucide-react';
 
-
+import type { EdgeRoutingMode } from '../../types/graph';
 
 interface Props {
   onFitView: () => void;
@@ -20,6 +20,7 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
 
   const opCount = subgraph?.operations.length ?? 0;
   const tensorCount = subgraph?.tensors.length ?? 0;
+  const layerCount = subgraph?.layers?.length ?? 0;
 
   const toggleTypeFilter = (type: string) => {
     if (opTypeFilter.includes(type)) {
@@ -29,7 +30,6 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
     }
   };
 
-  // Get all unique types in current subgraph
   const availableTypes = [...new Set(subgraph?.operations.map((o) => o.type) ?? [])].sort();
   const filterTypes = availableTypes;
 
@@ -37,13 +37,14 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
   const toggleTensorsAsNodes = useGraphStore((s) => s.toggleTensorsAsNodes);
   const showConstantTensors = useGraphStore((s) => s.showConstantTensors);
   const toggleConstantTensors = useGraphStore((s) => s.toggleConstantTensors);
-  const orthogonalEdges = useGraphStore((s) => s.orthogonalEdges);
-  const toggleOrthogonalEdges = useGraphStore((s) => s.toggleOrthogonalEdges);
+  const edgeRoutingMode = useGraphStore((s) => s.edgeRoutingMode);
+  const setEdgeRoutingMode = useGraphStore((s) => s.setEdgeRoutingMode);
   const autoFitView = useGraphStore((s) => s.autoFitView);
   const toggleAutoFitView = useGraphStore((s) => s.toggleAutoFitView);
   const highContrastColors = useGraphStore((s) => s.highContrastColors);
   const toggleHighContrastColors = useGraphStore((s) => s.toggleHighContrastColors);
-
+  const showLayers = useGraphStore((s) => s.showLayers);
+  const toggleLayers = useGraphStore((s) => s.toggleLayers);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -79,8 +80,6 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
           </button>
         )}
       </div>
-
-
 
       {/* Op type filter */}
       <Filter size={13} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
@@ -122,8 +121,19 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
         <Map size={13} />
       </button>
 
+      {layerCount > 0 && (
+        <button
+          className={`btn btn--sm ${showLayers ? 'btn--secondary' : 'btn--ghost'}`}
+          onClick={toggleLayers}
+          title="Toggle Layer Frames (Dashed Border)"
+          style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+        >
+          <Layers size={13} /> Layers
+        </button>
+      )}
+
       <div className="graph-stats" style={{ marginRight: 'auto' }}>
-        {opCount} ops · {tensorCount} tensors
+        {opCount} ops · {tensorCount} tensors{layerCount > 0 ? ` · ${layerCount} layers` : ''}
       </div>
 
       <div className="graph-toolbar__sep" />
@@ -142,14 +152,37 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
             position: 'absolute', top: '100%', right: 0, marginTop: 4,
             background: 'var(--bg-surface)', border: '1px solid var(--border)',
             borderRadius: 6, padding: '12px', boxShadow: 'var(--shadow-md)',
-            zIndex: 100, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 180
+            zIndex: 100, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 210
           }}>
-            <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase' }}>Layout</div>
+            <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase' }}>Layout & Frames</div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer' }}>
-              <input type="checkbox" checked={orthogonalEdges} onChange={toggleOrthogonalEdges} />
-              Orthogonal Edges
+              <input type="checkbox" checked={showLayers} onChange={toggleLayers} />
+              Show Layer Dashed Borders
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer' }}>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: 4 }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Edge Routing Mode</div>
+              <select
+                value={edgeRoutingMode}
+                onChange={(e) => setEdgeRoutingMode(e.target.value as EdgeRoutingMode)}
+                style={{
+                  fontSize: '12px',
+                  padding: '4px 6px',
+                  borderRadius: '4px',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="dynamic-elk">Dynamic ELK Bends (Move with Node)</option>
+                <option value="step">Orthogonal Step (Live Lines)</option>
+                <option value="bezier">Smooth Bezier Curves</option>
+                <option value="straight">Direct Straight Lines</option>
+              </select>
+            </div>
+
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-primary)', cursor: 'pointer', marginTop: 4 }}>
               <input type="checkbox" checked={autoFitView} onChange={toggleAutoFitView} />
               Auto Fit on Click
             </label>

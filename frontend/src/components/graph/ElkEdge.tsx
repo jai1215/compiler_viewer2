@@ -1,7 +1,10 @@
 import { memo } from 'react';
-import { BaseEdge, type EdgeProps } from '@xyflow/react';
+import { BaseEdge, getSmoothStepPath, getBezierPath, getStraightPath, type EdgeProps } from '@xyflow/react';
+import { useGraphStore } from '../../stores/graphStore';
 
 export interface ElkRouteData {
+  startPoint?: { x: number; y: number };
+  endPoint?: { x: number; y: number };
   bendPoints: Array<{ x: number; y: number }>;
 }
 
@@ -58,24 +61,103 @@ function ElkEdge({
   sourceY,
   targetX,
   targetY,
+  sourcePosition,
+  targetPosition,
   style,
   markerEnd,
   data,
 }: EdgeProps) {
+  const edgeRoutingMode = useGraphStore((s) => s.edgeRoutingMode);
   const route = (data as Record<string, unknown>)?.elkRoute as ElkRouteData | undefined;
 
   let path: string;
 
-  if (route && route.bendPoints.length > 0) {
+  if (edgeRoutingMode === 'step') {
+    [path] = getSmoothStepPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+      borderRadius: 6,
+    });
+  } else if (edgeRoutingMode === 'bezier') {
+    [path] = getBezierPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+    });
+  } else if (edgeRoutingMode === 'straight') {
+    [path] = getStraightPath({
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+    });
+  } else if (route && route.bendPoints.length > 0) {
+    // Dynamic ELK mode: shift bend points dynamically as nodes move
+    const origSourceX = route.startPoint?.x ?? route.bendPoints[0].x;
+    const origSourceY = route.startPoint?.y ?? route.bendPoints[0].y;
+    const origTargetX = route.endPoint?.x ?? route.bendPoints[route.bendPoints.length - 1].x;
+    const origTargetY = route.endPoint?.y ?? route.bendPoints[route.bendPoints.length - 1].y;
+
+    const deltaSx = sourceX - origSourceX;
+    const deltaSy = sourceY - origSourceY;
+    const deltaTx = targetX - origTargetX;
+    const deltaTy = targetY - origTargetY;
+
+    // Calculate cumulative segment distances along original path
+    const origPath = [
+      { x: origSourceX, y: origSourceY },
+      ...route.bendPoints,
+      { x: origTargetX, y: origTargetY },
+    ];
+
+    let totalLen = 0;
+    const segmentLens: number[] = [];
+    for (let i = 0; i < origPath.length - 1; i++) {
+      const dx = origPath[i + 1].x - origPath[i].x;
+      const dy = origPath[i + 1].y - origPath[i].y;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      segmentLens.push(len);
+      totalLen += len;
+    }
+
+    let accumLen = 0;
+    const shiftedBendPoints = route.bendPoints.map((bp, i) => {
+      accumLen += segmentLens[i] ?? 0;
+      const t = totalLen > 0 ? Math.min(1, Math.max(0, accumLen / totalLen)) : 0.5;
+
+      const shiftX = deltaSx * (1 - t) + deltaTx * t;
+      const shiftY = deltaSy * (1 - t) + deltaTy * t;
+
+      return {
+        x: bp.x + shiftX,
+        y: bp.y + shiftY,
+      };
+    });
+
     const allPoints = [
       { x: sourceX, y: sourceY },
-      ...route.bendPoints,
+      ...shiftedBendPoints,
       { x: targetX, y: targetY },
     ];
     path = buildRoundedPath(allPoints);
   } else {
-    // Straight line fallback
-    path = `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`;
+    // Fallback: smooth step path
+    [path] = getSmoothStepPath({
+      sourceX,
+      sourceY,
+      sourcePosition,
+      targetX,
+      targetY,
+      targetPosition,
+      borderRadius: 6,
+    });
   }
 
   return <BaseEdge path={path} style={style} markerEnd={markerEnd} />;

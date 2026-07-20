@@ -60,6 +60,11 @@ class GraphAdapter:
             # 이미 표준 포맷인 경우 이름 정제만 적용하여 반환
             return GraphAdapter._clean_pytorch_names(data)
 
+        # Compiler IR Format Detection (e.g., samples/comp_json/test.json)
+        if GraphAdapter._is_compiler_ir(data):
+            print("[Adapter] Compiler IR format detected. Adapting to standard graph.json...")
+            return GraphAdapter._clean_pytorch_names(GraphAdapter._adapt_compiler_ir(data))
+
         print("[Adapter] Custom JSON format detected. Adapting to standard graph.json...")
 
         # 1. 기본 메타데이터 구조 초기화
@@ -210,3 +215,167 @@ class GraphAdapter:
                 })
 
         return GraphAdapter._clean_pytorch_names(adapted_data)
+
+    @staticmethod
+    def _is_compiler_ir(data: Dict[str, Any]) -> bool:
+        """
+        Compiler output JSON (e.g. samples/comp_json/test.json) 판별.
+        'ops' 또는 'layers' 또는 'input_tensor_idx' 루트 키가 있는 경우 Compiler IR로 판단합니다.
+        """
+        return "ops" in data or "layers" in data or "input_tensor_idx" in data
+
+    @staticmethod
+    def _adapt_compiler_ir(data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Compiler IR JSON 데이터를 표준 graph.json 스펙으로 변환합니다.
+        - ops -> operations
+        - tensors -> tensors (shape 문자열 int 변환, producer/consumers 생성)
+        - layers -> subgraph.layers (각 operation의 options.layer_idx 매핑)
+        """
+        version = data.get("version", 1)
+        raw_ops = data.get("ops", [])
+        raw_tensors = data.get("tensors", [])
+        raw_layers = data.get("layers", [])
+
+        input_tensor_ids = [str(idx) for idx in data.get("input_tensor_idx", [])]
+        output_tensor_ids = [str(idx) for idx in data.get("output_tensor_idx", [])]
+
+        # 1. op_idx -> layer_idx 맵 생성
+        op_to_layer: Dict[int, int] = {}
+        for layer in raw_layers:
+            l_idx = layer.get("idx", 0)
+            for op_idx in layer.get("op_idx", []):
+                op_to_layer[op_idx] = l_idx
+
+        # 2. operations 빌드
+        operations: List[Dict[str, Any]] = []
+        op_input_map: Dict[str, List[str]] = {}
+        op_output_map: Dict[str, List[str]] = {}
+
+        for op in raw_ops:
+            op_idx = op.get("idx", 0)
+            op_id = str(op_idx)
+            op_type = str(op.get("op_type", "UNKNOWN"))
+            op_name = f"{op_type}_{op_idx}"
+
+            inputs = [str(i) for i in (op.get("input_idx", []) + op.get("weight_idx", []))]
+            outputs = [str(o) for o in op.get("output_idx", [])]
+
+            options: Dict[str, Any] = {}
+            if "option" in op and isinstance(op["option"], dict):
+                options.update(op["option"])
+            if "subblock" in op and op["subblock"]:
+                options["subblock"] = op["subblock"]
+            if "avail" in op:
+                options["avail"] = op["avail"]
+            if "is_copied" in op:
+                options["is_copied"] = op["is_copied"]
+            if op_idx in op_to_layer:
+                options["layer_idx"] = op_to_layer[op_idx]
+
+            operations.append({
+                "id": op_id,
+                "index": op_idx,
+                "name": op_name,
+                "type": op_type,
+                "inputs": inputs,
+                "outputs": outputs,
+                "options": options,
+            })
+
+            op_input_map[op_id] = inputs
+            op_output_map[op_id] = outputs
+
+        # 3. producer & consumers 맵 생성
+        producer_map: Dict[str, str] = {}
+        consumers_map: Dict[str, List[str]] = {}
+
+        for op_id, outputs in op_output_map.items():
+            for tid in outputs:
+                producer_map[tid] = op_id
+
+        for op_id, inputs in op_input_map.items():
+            for tid in inputs:
+                if tid not in consumers_map:
+                    consumers_map[tid] = []
+                if op_id not in consumers_map[tid]:
+                    consumers_map[tid].append(op_id)
+
+        # 4. tensors 빌드
+        tensors: List[Dict[str, Any]] = []
+        for t in raw_tensors:
+            t_idx = t.get("idx", 0)
+            t_id = str(t_idx)
+
+            raw_shape = t.get("shape", [])
+            int_shape = []
+            for item in raw_shape:
+                try:
+                    int_shape.append(int(item))
+                except (ValueError, TypeError):
+                    int_shape.append(0)
+
+            t_name = t.get("name") or f"tensor_{t_idx}"
+            producer = producer_map.get(t_id, None)
+            consumers = consumers_map.get(t_id, [])
+
+            scale = t.get("scale")
+            if not isinstance(scale, list):
+                scale = [scale] if scale is not None else []
+            zero_point = t.get("zero_point")
+            if not isinstance(zero_point, list):
+                zero_point = [zero_point] if zero_point is not None else []
+
+            tensors.append({
+                "id": t_id,
+                "index": t_idx,
+                "name": t_name,
+                "shape": int_shape,
+                "dtype": str(t.get("dtype", "FLOAT32")).upper(),
+                "isConstant": bool(t.get("has_data", False)) or (producer is None and t_id not in input_tensor_ids),
+                "bufferIndex": 0,
+                "producer": producer,
+                "consumers": consumers,
+                "quantization": {
+                    "scale": scale,
+                    "zeroPoint": zero_point,
+                    "quantizedDimension": None
+                }
+            })
+
+        # 5. layers 정보
+        adapted_layers: List[Dict[str, Any]] = []
+        for l in raw_layers:
+            adapted_layers.append({
+                "idx": l.get("idx", 0),
+                "op_idx": l.get("op_idx", []),
+                "op_types": l.get("op_types", []),
+                "input_idx": l.get("input_idx", []),
+                "output_idx": l.get("output_idx", []),
+                "prev_layer_idx": l.get("prev_layer_idx", []),
+                "next_layer_idx": l.get("next_layer_idx", []),
+                "op_fusion_mode": l.get("op_fusion_mode", "NONE"),
+                "prev_tcm_fusion": l.get("prev_tcm_fusion", "NONE"),
+                "next_tcm_fusion": l.get("next_tcm_fusion", "NONE"),
+                "c_axis": l.get("c_axis", 0)
+            })
+
+        return {
+            "schemaVersion": "1.0",
+            "model": {
+                "name": data.get("name", "Compiler IR Model"),
+                "format": f"Compiler-IR (v{version})"
+            },
+            "subgraphs": [
+                {
+                    "id": "subgraph-0",
+                    "name": "main_graph",
+                    "inputs": input_tensor_ids,
+                    "outputs": output_tensor_ids,
+                    "operations": operations,
+                    "tensors": tensors,
+                    "layers": adapted_layers
+                }
+            ]
+        }
+

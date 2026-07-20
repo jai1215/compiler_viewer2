@@ -23,8 +23,9 @@ cd frontend && npm run dev
 ```
 
 - **Frontend**: http://localhost:5173
-- **Backend API**: http://localhost:8000
-- **API Docs**: http://localhost:8000/docs
+- **Frontend App**: http://localhost:8800
+- **Backend API**: http://localhost:8801
+- **API Docs**: http://localhost:8801/docs
 
 ### 운영 환경 배포 (Production Deployment)
 

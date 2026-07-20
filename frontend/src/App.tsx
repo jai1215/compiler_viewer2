@@ -6,6 +6,7 @@ import ProjectPage from './pages/ProjectPage';
 import GraphPage from './pages/GraphPage';
 import TensorPage from './pages/TensorPage';
 import ComingSoonPage from './pages/ComingSoonPage';
+import AccessLogPage from './pages/AccessLogPage';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/project" replace />} />
             <Route path="/project" element={<ProjectPage />} />
+            <Route path="/logs" element={<AccessLogPage />} />
             <Route path="/project/summary" element={
               <ComingSoonPage
                 title="Project Summary"

@@ -11,6 +11,7 @@ export interface OpNodeData {
   name: string;
   inputShapes: number[][];
   outputShapes: number[][];
+  layerIdx?: number;
   isInput: boolean;
   isOutput: boolean;
   dimmed: boolean;
@@ -50,8 +51,25 @@ function OperationNode({ data }: NodeProps) {
 
       <div className="op-node__header">
         <div className="op-node__color-bar" style={{ background: color }} />
-        <div>
-          <div className="op-node__index">#{d.index}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="op-node__index">#{d.index}</div>
+            {d.layerIdx !== undefined && (
+              <span
+                style={{
+                  fontSize: '9px',
+                  fontWeight: 600,
+                  color: 'var(--accent, #3b82f6)',
+                  backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                  padding: '1px 4px',
+                  borderRadius: '3px',
+                }}
+                title={`Belongs to Layer #${d.layerIdx}`}
+              >
+                L{d.layerIdx}
+              </span>
+            )}
+          </div>
           <div className="op-node__type" title={d.name}>{d.type}</div>
         </div>
       </div>

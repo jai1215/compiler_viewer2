@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGraphStore } from '../stores/graphStore';
 import OperationDetail from '../components/detail/OperationDetail';
 import TensorDetail from '../components/detail/TensorDetail';
+import LayerDetail from '../components/detail/LayerDetail';
 import { MousePointer2 } from 'lucide-react';
 
 type Tab = 'info' | 'json';
@@ -9,15 +10,19 @@ type Tab = 'info' | 'json';
 export default function DetailPanel() {
   const selectedOpId = useGraphStore((s) => s.selectedOpId);
   const selectedTensorId = useGraphStore((s) => s.selectedTensorId);
+  const selectedLayerIdx = useGraphStore((s) => s.selectedLayerIdx);
   const getSelectedOp = useGraphStore((s) => s.getSelectedOp);
   const getSelectedTensor = useGraphStore((s) => s.getSelectedTensor);
+  const getSelectedLayer = useGraphStore((s) => s.getSelectedLayer);
   const [tab, setTab] = useState<Tab>('info');
 
   const selectedOp = getSelectedOp();
   const selectedTensor = getSelectedTensor();
-  const hasSelection = selectedOp || selectedTensor;
+  const selectedLayer = getSelectedLayer();
+  const hasSelection = selectedOp || selectedTensor || selectedLayer;
   void selectedOpId;
   void selectedTensorId;
+  void selectedLayerIdx;
 
   return (
     <aside className="app-detail">
@@ -46,7 +51,7 @@ export default function DetailPanel() {
                   Nothing selected
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Click an operation node or tensor edge in the graph to view details.
+                  Click an operation node, tensor edge, or layer frame to view details.
                 </div>
               </div>
             </div>
@@ -54,6 +59,8 @@ export default function DetailPanel() {
             <OperationDetail op={selectedOp} tab={tab} />
           ) : selectedTensor ? (
             <TensorDetail tensor={selectedTensor} tab={tab} />
+          ) : selectedLayer ? (
+            <LayerDetail layer={selectedLayer} tab={tab} />
           ) : null}
         </div>
       </div>

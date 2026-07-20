@@ -3,13 +3,20 @@
 # Exit on error
 set -e
 
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+
 echo "===================================================="
-echo " Starting Compiler Viewer (Ubuntu / Linux)..."
+echo " Starting Compiler Viewer (Port 8800 / 8801)..."
 echo "===================================================="
 echo
 
-# 1. Start Backend (FastAPI)
-echo "[1/2] Starting Backend (FastAPI on port 8000)..."
+# Clean up existing instances if running
+if [ -f "$DIR/stop.sh" ]; then
+    bash "$DIR/stop.sh" >/dev/null 2>&1 || true
+fi
+
+# 1. Start Backend (FastAPI on 8801)
+echo "[1/2] Starting Backend (FastAPI on port 8801)..."
 if [ -f "backend/venv/bin/python" ]; then
     echo "Using python from virtual environment: backend/venv"
     backend/venv/bin/python backend/main.py &
@@ -22,8 +29,8 @@ BACKEND_PID=$!
 # Wait briefly to let the backend start
 sleep 2
 
-# 2. Start Frontend (Vite)
-echo "[2/2] Starting Frontend (Vite on port 5173)..."
+# 2. Start Frontend (Vite on 8800)
+echo "[2/2] Starting Frontend (Vite on port 8800)..."
 if [ -d "frontend" ]; then
     cd frontend
     npm run dev &
@@ -40,11 +47,11 @@ sleep 3
 echo
 echo "===================================================="
 echo " Compiler Viewer is starting up..."
-echo " - Frontend:  http://localhost:5173"
-echo " - Backend:   http://localhost:8000"
-echo " - API Docs:  http://localhost:8000/docs"
+echo " - Frontend:  http://localhost:8800"
+echo " - Backend:   http://localhost:8801"
+echo " - API Docs:  http://localhost:8801/docs"
 echo "===================================================="
-echo "Press Ctrl+C to stop both servers."
+echo "Press Ctrl+C to stop both servers (or run ./stop.sh)"
 echo
 
 # Clean up processes on exit

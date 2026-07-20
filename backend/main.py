@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from api.project import router as project_router
 from api.graph import router as graph_router
+from api.system import router as system_router
+from services.access_log_service import log_access
 
 app = FastAPI(
     title="Compiler Viewer API",
@@ -16,10 +18,42 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# CORS: allow Vite dev server and any frontend origin
+# Access Logging Middleware
+@app.middleware("http")
+async def access_logging_middleware(request: Request, call_next):
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        client_ip = forwarded.split(",")[0].strip()
+    else:
+        client_ip = request.client.host if request.client else "127.0.0.1"
+
+    user_agent = request.headers.get("User-Agent", "Unknown")
+    response = await call_next(request)
+
+    try:
+        log_access(
+            ip=client_ip,
+            method=request.method,
+            path=request.url.path,
+            status_code=response.status_code,
+            user_agent=user_agent,
+        )
+    except Exception:
+        pass
+
+    return response
+
+
+# CORS: allow Vite dev server (port 8800) and any frontend origin
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:4173", "http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:8800",
+        "http://127.0.0.1:8800",
+        "http://localhost:5173",
+        "http://localhost:4173",
+        "http://localhost:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,6 +61,7 @@ app.add_middleware(
 
 app.include_router(project_router)
 app.include_router(graph_router)
+app.include_router(system_router)
 
 
 @app.get("/api/health")
@@ -42,4 +77,4 @@ if dist_path.exists():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8801, reload=True)

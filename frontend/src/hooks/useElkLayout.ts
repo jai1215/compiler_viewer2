@@ -129,14 +129,22 @@ export function useElkLayout() {
         }));
 
         // ── Edge routes (bend points from ELK) ───────────────────
-        const edgeRouteMap = new Map<string, { bendPoints: Array<{ x: number; y: number }> }>();
+        const edgeRouteMap = new Map<string, {
+          startPoint?: { x: number; y: number };
+          endPoint?: { x: number; y: number };
+          bendPoints: Array<{ x: number; y: number }>;
+        }>();
         for (const elkEdge of (result.edges ?? []) as Array<Record<string, unknown>>) {
           const sections = elkEdge.sections as Array<{
+            startPoint?: { x: number; y: number };
+            endPoint?: { x: number; y: number };
             bendPoints?: Array<{ x: number; y: number }>;
           }> | undefined;
           const section = sections?.[0];
           if (section?.bendPoints && section.bendPoints.length > 0) {
             edgeRouteMap.set(elkEdge.id as string, {
+              startPoint: section.startPoint ? { x: section.startPoint.x, y: section.startPoint.y } : undefined,
+              endPoint: section.endPoint ? { x: section.endPoint.x, y: section.endPoint.y } : undefined,
               bendPoints: section.bendPoints.map((p: { x: number; y: number }) => ({ x: p.x, y: p.y })),
             });
           }

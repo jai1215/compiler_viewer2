@@ -45,6 +45,7 @@ export function buildGraphNodesAndEdges(
         name: op.name,
         inputShapes,
         outputShapes,
+        layerIdx: op.options?.layer_idx as number | undefined,
         isInput: isInputOp(op),
         isOutput: isOutputOp(op),
         dimmed: false,

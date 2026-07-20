@@ -1,0 +1,1512 @@
+{
+  "schemaVersion": "1.0",
+  "model": {
+    "name": "attention_model",
+    "format": "ExecuTorch",
+    "executorchVersion": 0
+  },
+  "subgraphs": [
+    {
+      "id": "subgraph-0",
+      "name": "forward",
+      "inputs": [
+        "val-0-8"
+      ],
+      "outputs": [
+        "val-0-98"
+      ],
+      "operations": [
+        {
+          "id": "op-0-0",
+          "index": 0,
+          "name": "permute_copy.out_0",
+          "type": "PERMUTE_COPY",
+          "inputs": [
+            "val-0-0",
+            "val-0-10"
+          ],
+          "outputs": [
+            "val-0-10"
+          ],
+          "options": {
+            "op_name": "aten::permute_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-1",
+          "index": 1,
+          "name": "addmm.out_1",
+          "type": "ADDMM",
+          "inputs": [
+            "val-0-1",
+            "val-0-10",
+            "val-0-14"
+          ],
+          "outputs": [
+            "val-0-9",
+            "val-0-14"
+          ],
+          "options": {
+            "op_name": "aten::addmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-2",
+          "index": 2,
+          "name": "permute_copy.out_2",
+          "type": "PERMUTE_COPY",
+          "inputs": [
+            "val-0-2",
+            "val-0-19"
+          ],
+          "outputs": [
+            "val-0-19"
+          ],
+          "options": {
+            "op_name": "aten::permute_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-3",
+          "index": 3,
+          "name": "addmm.out_3",
+          "type": "ADDMM",
+          "inputs": [
+            "val-0-3",
+            "val-0-19",
+            "val-0-23"
+          ],
+          "outputs": [
+            "val-0-18",
+            "val-0-23"
+          ],
+          "options": {
+            "op_name": "aten::addmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-4",
+          "index": 4,
+          "name": "permute_copy.out_4",
+          "type": "PERMUTE_COPY",
+          "inputs": [
+            "val-0-4",
+            "val-0-28"
+          ],
+          "outputs": [
+            "val-0-28"
+          ],
+          "options": {
+            "op_name": "aten::permute_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-5",
+          "index": 5,
+          "name": "addmm.out_5",
+          "type": "ADDMM",
+          "inputs": [
+            "val-0-5",
+            "val-0-28",
+            "val-0-32"
+          ],
+          "outputs": [
+            "val-0-27",
+            "val-0-32"
+          ],
+          "options": {
+            "op_name": "aten::addmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-6",
+          "index": 6,
+          "name": "mul.Scalar_out_6",
+          "type": "MUL",
+          "inputs": [
+            "val-0-36"
+          ],
+          "outputs": [
+            "val-0-17",
+            "val-0-36"
+          ],
+          "options": {
+            "op_name": "aten::mul",
+            "overload": "Scalar_out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-7",
+          "index": 7,
+          "name": "permute_copy.out_7",
+          "type": "PERMUTE_COPY",
+          "inputs": [
+            "val-0-38"
+          ],
+          "outputs": [
+            "val-0-26",
+            "val-0-38"
+          ],
+          "options": {
+            "op_name": "aten::permute_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-8",
+          "index": 8,
+          "name": "mul.Scalar_out_8",
+          "type": "MUL",
+          "inputs": [
+            "val-0-38",
+            "val-0-43"
+          ],
+          "outputs": [
+            "val-0-43"
+          ],
+          "options": {
+            "op_name": "aten::mul",
+            "overload": "Scalar_out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-9",
+          "index": 9,
+          "name": "expand_copy.out_9",
+          "type": "EXPAND_COPY",
+          "inputs": [
+            "val-0-36",
+            "val-0-45"
+          ],
+          "outputs": [
+            "val-0-45"
+          ],
+          "options": {
+            "op_name": "aten::expand_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-10",
+          "index": 10,
+          "name": "expand_copy.out_10",
+          "type": "EXPAND_COPY",
+          "inputs": [
+            "val-0-43",
+            "val-0-52"
+          ],
+          "outputs": [
+            "val-0-52"
+          ],
+          "options": {
+            "op_name": "aten::expand_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-11",
+          "index": 11,
+          "name": "bmm.out_11",
+          "type": "BMM",
+          "inputs": [
+            "val-0-59"
+          ],
+          "outputs": [
+            "val-0-51",
+            "val-0-58",
+            "val-0-59"
+          ],
+          "options": {
+            "op_name": "aten::bmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-12",
+          "index": 12,
+          "name": "_softmax.out_12",
+          "type": "_SOFTMAX",
+          "inputs": [
+            "val-0-61"
+          ],
+          "outputs": [
+            "val-0-60",
+            "val-0-61"
+          ],
+          "options": {
+            "op_name": "aten::_softmax",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-13",
+          "index": 13,
+          "name": "eq.Scalar_out_13",
+          "type": "EQ",
+          "inputs": [
+            "val-0-60",
+            "val-0-64"
+          ],
+          "outputs": [
+            "val-0-64"
+          ],
+          "options": {
+            "op_name": "aten::eq",
+            "overload": "Scalar_out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-14",
+          "index": 14,
+          "name": "logical_not.out_14",
+          "type": "LOGICAL_NOT",
+          "inputs": [
+            "val-0-64",
+            "val-0-66"
+          ],
+          "outputs": [
+            "val-0-66"
+          ],
+          "options": {
+            "op_name": "aten::logical_not",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-15",
+          "index": 15,
+          "name": "any.out_15",
+          "type": "ANY",
+          "inputs": [
+            "val-0-66",
+            "val-0-67"
+          ],
+          "outputs": [
+            "val-0-67"
+          ],
+          "options": {
+            "op_name": "aten::any",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-16",
+          "index": 16,
+          "name": "logical_not.out_16",
+          "type": "LOGICAL_NOT",
+          "inputs": [
+            "val-0-67",
+            "val-0-70"
+          ],
+          "outputs": [
+            "val-0-70"
+          ],
+          "options": {
+            "op_name": "aten::logical_not",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-17",
+          "index": 17,
+          "name": "full_like.out_17",
+          "type": "FULL_LIKE",
+          "inputs": [
+            "val-0-61",
+            "val-0-71"
+          ],
+          "outputs": [
+            "val-0-71"
+          ],
+          "options": {
+            "op_name": "aten::full_like",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-18",
+          "index": 18,
+          "name": "where.self_out_18",
+          "type": "WHERE",
+          "inputs": [
+            "val-0-70",
+            "val-0-71",
+            "val-0-61",
+            "val-0-74"
+          ],
+          "outputs": [
+            "val-0-74"
+          ],
+          "options": {
+            "op_name": "aten::where",
+            "overload": "self_out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-19",
+          "index": 19,
+          "name": "expand_copy.out_19",
+          "type": "EXPAND_COPY",
+          "inputs": [
+            "val-0-74",
+            "val-0-75"
+          ],
+          "outputs": [
+            "val-0-75"
+          ],
+          "options": {
+            "op_name": "aten::expand_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-20",
+          "index": 20,
+          "name": "expand_copy.out_20",
+          "type": "EXPAND_COPY",
+          "inputs": [
+            "val-0-82"
+          ],
+          "outputs": [
+            "val-0-35",
+            "val-0-82"
+          ],
+          "options": {
+            "op_name": "aten::expand_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-21",
+          "index": 21,
+          "name": "bmm.out_21",
+          "type": "BMM",
+          "inputs": [
+            "val-0-89"
+          ],
+          "outputs": [
+            "val-0-81",
+            "val-0-88",
+            "val-0-89"
+          ],
+          "options": {
+            "op_name": "aten::bmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-22",
+          "index": 22,
+          "name": "permute_copy.out_22",
+          "type": "PERMUTE_COPY",
+          "inputs": [
+            "val-0-6",
+            "val-0-91"
+          ],
+          "outputs": [
+            "val-0-91"
+          ],
+          "options": {
+            "op_name": "aten::permute_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-23",
+          "index": 23,
+          "name": "addmm.out_23",
+          "type": "ADDMM",
+          "inputs": [
+            "val-0-7",
+            "val-0-91",
+            "val-0-95"
+          ],
+          "outputs": [
+            "val-0-90",
+            "val-0-95"
+          ],
+          "options": {
+            "op_name": "aten::addmm",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        },
+        {
+          "id": "op-0-24",
+          "index": 24,
+          "name": "view_copy.out_24",
+          "type": "VIEW_COPY",
+          "inputs": [
+            "val-0-95",
+            "val-0-98"
+          ],
+          "outputs": [
+            "val-0-98"
+          ],
+          "options": {
+            "op_name": "aten::view_copy",
+            "overload": "out",
+            "instr_type": "KernelCall"
+          }
+        }
+      ],
+      "tensors": [
+        {
+          "id": "val-0-0",
+          "index": 0,
+          "name": "val_0",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 1,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-0"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-1",
+          "index": 1,
+          "name": "val_1",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 2,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-1"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-2",
+          "index": 2,
+          "name": "val_2",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 3,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-2"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-3",
+          "index": 3,
+          "name": "val_3",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 4,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-4",
+          "index": 4,
+          "name": "val_4",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 5,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-4"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-5",
+          "index": 5,
+          "name": "val_5",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 6,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-6",
+          "index": 6,
+          "name": "val_6",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 7,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-22"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-7",
+          "index": 7,
+          "name": "val_7",
+          "shape": [
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": true,
+          "bufferIndex": 8,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [
+            "op-0-23"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-8",
+          "index": 8,
+          "name": "val_8",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": null,
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-9",
+          "index": 9,
+          "name": "val_9",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-1",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-10",
+          "index": 10,
+          "name": "val_10",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-0",
+          "consumers": [
+            "op-0-0",
+            "op-0-1"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-14",
+          "index": 14,
+          "name": "val_14",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-1",
+          "consumers": [
+            "op-0-1"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-17",
+          "index": 17,
+          "name": "val_17",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-6",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-18",
+          "index": 18,
+          "name": "val_18",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-3",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-19",
+          "index": 19,
+          "name": "val_19",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-2",
+          "consumers": [
+            "op-0-2",
+            "op-0-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-23",
+          "index": 23,
+          "name": "val_23",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-3",
+          "consumers": [
+            "op-0-3"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-26",
+          "index": 26,
+          "name": "val_26",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-7",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-27",
+          "index": 27,
+          "name": "val_27",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-5",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-28",
+          "index": 28,
+          "name": "val_28",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-4",
+          "consumers": [
+            "op-0-4",
+            "op-0-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-32",
+          "index": 32,
+          "name": "val_32",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-5",
+          "consumers": [
+            "op-0-5"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-35",
+          "index": 35,
+          "name": "val_35",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-20",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-36",
+          "index": 36,
+          "name": "val_36",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-6",
+          "consumers": [
+            "op-0-6",
+            "op-0-9"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-38",
+          "index": 38,
+          "name": "val_38",
+          "shape": [
+            1,
+            64,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-7",
+          "consumers": [
+            "op-0-7",
+            "op-0-8"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-43",
+          "index": 43,
+          "name": "val_43",
+          "shape": [
+            1,
+            64,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-8",
+          "consumers": [
+            "op-0-8",
+            "op-0-10"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-45",
+          "index": 45,
+          "name": "val_45",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-9",
+          "consumers": [
+            "op-0-9"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-51",
+          "index": 51,
+          "name": "val_51",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-11",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-52",
+          "index": 52,
+          "name": "val_52",
+          "shape": [
+            1,
+            64,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-10",
+          "consumers": [
+            "op-0-10"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-58",
+          "index": 58,
+          "name": "val_58",
+          "shape": [
+            1,
+            64,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-11",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-59",
+          "index": 59,
+          "name": "val_59",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-11",
+          "consumers": [
+            "op-0-11"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-60",
+          "index": 60,
+          "name": "val_60",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-12",
+          "consumers": [
+            "op-0-13"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-61",
+          "index": 61,
+          "name": "val_61",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-12",
+          "consumers": [
+            "op-0-12",
+            "op-0-17",
+            "op-0-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-64",
+          "index": 64,
+          "name": "val_64",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "BOOL",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-13",
+          "consumers": [
+            "op-0-13",
+            "op-0-14"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-66",
+          "index": 66,
+          "name": "val_66",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "BOOL",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-14",
+          "consumers": [
+            "op-0-14",
+            "op-0-15"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-67",
+          "index": 67,
+          "name": "val_67",
+          "shape": [
+            1,
+            16,
+            1
+          ],
+          "dtype": "BOOL",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-15",
+          "consumers": [
+            "op-0-15",
+            "op-0-16"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-70",
+          "index": 70,
+          "name": "val_70",
+          "shape": [
+            1,
+            16,
+            1
+          ],
+          "dtype": "BOOL",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-16",
+          "consumers": [
+            "op-0-16",
+            "op-0-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-71",
+          "index": 71,
+          "name": "val_71",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-17",
+          "consumers": [
+            "op-0-17",
+            "op-0-18"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-74",
+          "index": 74,
+          "name": "val_74",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-18",
+          "consumers": [
+            "op-0-18",
+            "op-0-19"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-75",
+          "index": 75,
+          "name": "val_75",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-19",
+          "consumers": [
+            "op-0-19"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-81",
+          "index": 81,
+          "name": "val_81",
+          "shape": [
+            1,
+            16,
+            16
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-21",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-82",
+          "index": 82,
+          "name": "val_82",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-20",
+          "consumers": [
+            "op-0-20"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-88",
+          "index": 88,
+          "name": "val_88",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-21",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-89",
+          "index": 89,
+          "name": "val_89",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-21",
+          "consumers": [
+            "op-0-21"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-90",
+          "index": 90,
+          "name": "val_90",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-23",
+          "consumers": [],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-91",
+          "index": 91,
+          "name": "val_91",
+          "shape": [
+            64,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-22",
+          "consumers": [
+            "op-0-22",
+            "op-0-23"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-95",
+          "index": 95,
+          "name": "val_95",
+          "shape": [
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-23",
+          "consumers": [
+            "op-0-23",
+            "op-0-24"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        },
+        {
+          "id": "val-0-98",
+          "index": 98,
+          "name": "val_98",
+          "shape": [
+            1,
+            16,
+            64
+          ],
+          "dtype": "FLOAT32",
+          "isConstant": false,
+          "bufferIndex": 0,
+          "isVariable": false,
+          "producer": "op-0-24",
+          "consumers": [
+            "op-0-24"
+          ],
+          "quantization": {
+            "scale": [],
+            "zeroPoint": [],
+            "quantizedDimension": null
+          }
+        }
+      ]
+    }
+  ]
+}

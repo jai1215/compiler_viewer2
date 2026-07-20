@@ -26,6 +26,7 @@ const MENU: MenuItem[] = [
     children: [
       { label: 'Open Workspace', path: '/project' },
       { label: 'Project Summary', path: '/project/summary', disabled: false },
+      { label: 'Access Logs', path: '/logs', disabled: false },
     ],
   },
   {

@@ -2,6 +2,8 @@
 // Compiler Viewer – Shared Type Definitions
 // ────────────────────────────────────────────────────────────────
 
+export type EdgeRoutingMode = 'dynamic-elk' | 'step' | 'bezier' | 'straight';
+
 export interface Quantization {
   scale: number[];
   zeroPoint: number[];
@@ -32,6 +34,20 @@ export interface Operation {
   options: Record<string, unknown>;
 }
 
+export interface LayerInfo {
+  idx: number;
+  op_idx: number[];
+  op_types: string[];
+  input_idx?: number[];
+  output_idx?: number[];
+  prev_layer_idx?: number[];
+  next_layer_idx?: number[];
+  op_fusion_mode?: string;
+  prev_tcm_fusion?: string;
+  next_tcm_fusion?: string;
+  c_axis?: number;
+}
+
 export interface Subgraph {
   id: string;
   name: string;
@@ -39,6 +55,7 @@ export interface Subgraph {
   outputs: string[];  // tensor ids
   operations: Operation[];
   tensors: Tensor[];
+  layers?: LayerInfo[];
 }
 
 export interface GraphModel {
