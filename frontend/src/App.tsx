@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { PanelLeftOpen, PanelRightOpen } from 'lucide-react';
 import Header from './layout/Header';
 import MainMenu from './layout/MainMenu';
 import DetailPanel from './layout/DetailPanel';
@@ -7,15 +8,51 @@ import GraphPage from './pages/GraphPage';
 import TensorPage from './pages/TensorPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import AccessLogPage from './pages/AccessLogPage';
+import { useLayoutStore } from './stores/layoutStore';
 
 export default function App() {
+  const isLeftMenuOpen = useLayoutStore((s) => s.isLeftMenuOpen);
+  const isRightPanelOpen = useLayoutStore((s) => s.isRightPanelOpen);
+  const toggleLeftMenu = useLayoutStore((s) => s.toggleLeftMenu);
+  const toggleRightPanel = useLayoutStore((s) => s.toggleRightPanel);
+
+  const leftWidth = isLeftMenuOpen ? 'var(--sidebar-width)' : '0px';
+  const rightWidth = isRightPanelOpen ? 'var(--detail-width)' : '0px';
+
   return (
     <BrowserRouter>
-      <div className="app-shell">
+      <div
+        className="app-shell"
+        style={{
+          gridTemplateColumns: `${leftWidth} 1fr ${rightWidth}`,
+        }}
+      >
         <Header />
         <MainMenu />
 
-        <main className="app-content" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <main className="app-content" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
+          {!isLeftMenuOpen && (
+            <button
+              className="floating-panel-btn floating-panel-btn--left"
+              onClick={toggleLeftMenu}
+              title="왼쪽 메뉴 펼치기 (Expand Left Menu)"
+            >
+              <PanelLeftOpen size={15} />
+              <span style={{ fontSize: '11px', fontWeight: 600 }}>Menu</span>
+            </button>
+          )}
+
+          {!isRightPanelOpen && (
+            <button
+              className="floating-panel-btn floating-panel-btn--right"
+              onClick={toggleRightPanel}
+              title="오른쪽 Detail 패널 펼치기 (Expand Right Panel)"
+            >
+              <span style={{ fontSize: '11px', fontWeight: 600 }}>Detail</span>
+              <PanelRightOpen size={15} />
+            </button>
+          )}
+
           <Routes>
             <Route path="/" element={<Navigate to="/project" replace />} />
             <Route path="/project" element={<ProjectPage />} />

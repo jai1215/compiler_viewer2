@@ -1,13 +1,27 @@
-import { Cpu, FolderGit2, ChevronRight } from 'lucide-react';
+import { Cpu, FolderGit2, ChevronRight, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useProjectStore } from '../stores/projectStore';
+import { useLayoutStore } from '../stores/layoutStore';
 import { useNavigate } from 'react-router-dom';
 
 export default function Header() {
   const project = useProjectStore((s) => s.project);
+  const isLeftMenuOpen = useLayoutStore((s) => s.isLeftMenuOpen);
+  const isRightPanelOpen = useLayoutStore((s) => s.isRightPanelOpen);
+  const toggleLeftMenu = useLayoutStore((s) => s.toggleLeftMenu);
+  const toggleRightPanel = useLayoutStore((s) => s.toggleRightPanel);
   const navigate = useNavigate();
 
   return (
     <header className="app-header">
+      <button
+        className="header-toggle-btn"
+        onClick={toggleLeftMenu}
+        title={isLeftMenuOpen ? '왼쪽 메뉴 접기' : '왼쪽 메뉴 펼치기'}
+        aria-label="Toggle Left Menu"
+      >
+        {isLeftMenuOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+      </button>
+
       <div className="app-header__logo">
         <div className="app-header__logo-icon">
           <Cpu size={14} />
@@ -47,6 +61,18 @@ export default function Header() {
         <div className="status-dot status-dot--ok" />
         <span>Ready</span>
       </div>
+
+      <div className="app-header__sep" />
+
+      <button
+        className="header-toggle-btn"
+        onClick={toggleRightPanel}
+        title={isRightPanelOpen ? '오른쪽 Detail 패널 접기' : '오른쪽 Detail 패널 펼치기'}
+        aria-label="Toggle Right Panel"
+      >
+        {isRightPanelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+      </button>
     </header>
   );
 }
+

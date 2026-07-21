@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useGraphStore } from '../stores/graphStore';
+import { useLayoutStore } from '../stores/layoutStore';
 import OperationDetail from '../components/detail/OperationDetail';
 import TensorDetail from '../components/detail/TensorDetail';
 import LayerDetail from '../components/detail/LayerDetail';
-import { MousePointer2 } from 'lucide-react';
+import { MousePointer2, PanelRightClose } from 'lucide-react';
 
 type Tab = 'info' | 'json';
 
@@ -14,6 +15,8 @@ export default function DetailPanel() {
   const getSelectedOp = useGraphStore((s) => s.getSelectedOp);
   const getSelectedTensor = useGraphStore((s) => s.getSelectedTensor);
   const getSelectedLayer = useGraphStore((s) => s.getSelectedLayer);
+  const isRightPanelOpen = useLayoutStore((s) => s.isRightPanelOpen);
+  const toggleRightPanel = useLayoutStore((s) => s.toggleRightPanel);
   const [tab, setTab] = useState<Tab>('info');
 
   const selectedOp = getSelectedOp();
@@ -25,7 +28,7 @@ export default function DetailPanel() {
   void selectedLayerIdx;
 
   return (
-    <aside className="app-detail">
+    <aside className={`app-detail${!isRightPanelOpen ? ' app-detail--collapsed' : ''}`}>
       <div className="detail-panel">
         <div className="detail-panel__tabs">
           <button
@@ -40,7 +43,16 @@ export default function DetailPanel() {
           >
             Raw JSON
           </button>
+          <button
+            className="detail-panel-close-btn"
+            onClick={toggleRightPanel}
+            title="패널 접기 (Collapse)"
+            aria-label="Collapse Right Panel"
+          >
+            <PanelRightClose size={15} />
+          </button>
         </div>
+
 
         <div className="detail-panel__content">
           {!hasSelection ? (

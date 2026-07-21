@@ -2,8 +2,9 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   FolderOpen, GitBranch, Layers, Zap, Divide, MemoryStick,
-  Clock, BarChart2, Code2, Settings, ChevronRight,
+  Clock, BarChart2, Code2, Settings, ChevronRight, PanelLeftClose
 } from 'lucide-react';
+import { useLayoutStore } from '../stores/layoutStore';
 
 interface MenuItem {
   label: string;
@@ -57,6 +58,8 @@ const MENU: MenuItem[] = [
 
 export default function MainMenu() {
   const location = useLocation();
+  const isLeftMenuOpen = useLayoutStore((s) => s.isLeftMenuOpen);
+  const toggleLeftMenu = useLayoutStore((s) => s.toggleLeftMenu);
 
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + '/');
@@ -68,7 +71,19 @@ export default function MainMenu() {
   };
 
   return (
-    <nav className="app-sidebar" aria-label="Main navigation">
+    <nav className={`app-sidebar${!isLeftMenuOpen ? ' app-sidebar--collapsed' : ''}`} aria-label="Main navigation">
+      <div className="sidebar-header">
+        <span className="sidebar-header__title">NAVIGATION</span>
+        <button
+          className="sidebar-toggle-btn"
+          onClick={toggleLeftMenu}
+          title="메뉴 접기 (Collapse)"
+          aria-label="Collapse Left Menu"
+        >
+          <PanelLeftClose size={15} />
+        </button>
+      </div>
+
       {MENU.map((item) => (
         <div key={item.label} className="menu-section">
           {item.children ? (

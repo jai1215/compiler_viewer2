@@ -316,10 +316,13 @@ function GraphCanvas() {
     if (selectedOpId) {
       reactFlowInstance.fitView({ nodes: [{ id: selectedOpId }], duration: 800, maxZoom: 1.2 });
     } else if (selectedTensorId) {
-      if (showTensorsAsNodes) {
-        reactFlowInstance.fitView({ nodes: [{ id: selectedTensorId }], duration: 800, maxZoom: 1.2 });
+      const sg = getActiveSubgraph();
+      const tensor = sg?.tensors.find((t) => t.id === selectedTensorId);
+      const isModelIO = tensor && (sg?.inputs.includes(tensor.id) || sg?.outputs.includes(tensor.id));
+
+      if (showTensorsAsNodes || isModelIO) {
+        reactFlowInstance.fitView({ nodes: [{ id: `tensor:${selectedTensorId}` }], duration: 800, maxZoom: 1.2 });
       } else {
-        const tensor = getActiveSubgraph()?.tensors.find(t => t.id === selectedTensorId);
         const targetOpId = tensor?.producer ?? tensor?.consumers[0];
         if (targetOpId) {
           reactFlowInstance.fitView({ nodes: [{ id: targetOpId }], duration: 800, maxZoom: 1.2 });

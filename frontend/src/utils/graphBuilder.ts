@@ -66,8 +66,10 @@ export function buildGraphNodesAndEdges(
       const isConstant = tensor.producer === null;
       if (isConstant && !showConstantTensors) continue;
 
+      const tensorNodeId = `tensor:${tensor.id}`;
+
       rawNodes.push({
-        id: tensor.id,
+        id: tensorNodeId,
         type: 'tensor',
         position: { x: 0, y: 0 },
         data: {
@@ -86,13 +88,13 @@ export function buildGraphNodesAndEdges(
 
       // Edges: op -> tensor
       if (tensor.producer) {
-        const eid = `${tensor.producer}->${tensor.id}`;
+        const eid = `${tensor.producer}->${tensorNodeId}`;
         if (!edgeSet.has(eid)) {
           edgeSet.add(eid);
           rawEdges.push({
             id: eid,
             source: tensor.producer,
-            target: tensor.id,
+            target: tensorNodeId,
             type: orthogonalEdges ? 'step' : 'default',
             data: { tensorId: tensor.id },
             animated: false,
@@ -103,12 +105,12 @@ export function buildGraphNodesAndEdges(
 
       // Edges: tensor -> op
       for (const consumerId of tensor.consumers) {
-        const eid = `${tensor.id}->${consumerId}`;
+        const eid = `${tensorNodeId}->${consumerId}`;
         if (!edgeSet.has(eid)) {
           edgeSet.add(eid);
           rawEdges.push({
             id: eid,
-            source: tensor.id,
+            source: tensorNodeId,
             target: consumerId,
             type: orthogonalEdges ? 'step' : 'default',
             data: { tensorId: tensor.id },
@@ -125,8 +127,10 @@ export function buildGraphNodesAndEdges(
       const isModelOutput = outputTensorIds.has(tensor.id);
 
       if (isModelInput || isModelOutput) {
+        const tensorNodeId = `tensor:${tensor.id}`;
+
         rawNodes.push({
-          id: tensor.id,
+          id: tensorNodeId,
           type: 'tensor',
           position: { x: 0, y: 0 },
           data: {
@@ -146,12 +150,12 @@ export function buildGraphNodesAndEdges(
         // Edges: Model Input -> op
         if (isModelInput) {
           for (const consumerId of tensor.consumers) {
-            const eid = `${tensor.id}->${consumerId}`;
+            const eid = `${tensorNodeId}->${consumerId}`;
             if (!edgeSet.has(eid)) {
               edgeSet.add(eid);
               rawEdges.push({
                 id: eid,
-                source: tensor.id,
+                source: tensorNodeId,
                 target: consumerId,
                 type: orthogonalEdges ? 'step' : 'default',
                 data: { tensorId: tensor.id },
@@ -164,13 +168,13 @@ export function buildGraphNodesAndEdges(
 
         // Edges: op -> Model Output
         if (isModelOutput && tensor.producer) {
-          const eid = `${tensor.producer}->${tensor.id}`;
+          const eid = `${tensor.producer}->${tensorNodeId}`;
           if (!edgeSet.has(eid)) {
             edgeSet.add(eid);
             rawEdges.push({
               id: eid,
               source: tensor.producer,
-              target: tensor.id,
+              target: tensorNodeId,
               type: orthogonalEdges ? 'step' : 'default',
               data: { tensorId: tensor.id },
               animated: false,

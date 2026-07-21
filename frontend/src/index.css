@@ -111,7 +111,98 @@ input, textarea {
     "sidebar content detail";
   height: 100vh;
   overflow: hidden;
+  transition: grid-template-columns 200ms ease;
 }
+
+/* Toggle & Collapse Controls */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 6px 16px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.sidebar-header__title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.sidebar-toggle-btn, .detail-panel-close-btn, .header-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background var(--transition), color var(--transition);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sidebar-toggle-btn:hover, .detail-panel-close-btn:hover, .header-toggle-btn:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.header-toggle-btn {
+  color: #cbd5e1;
+}
+
+.app-sidebar--collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  border-right: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-detail--collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  border-left: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating Edge Expand Buttons */
+.floating-panel-btn {
+  position: absolute;
+  top: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #0f172a;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+}
+
+.floating-panel-btn:hover {
+  background: #1e293b;
+  color: #7dd3fc;
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.floating-panel-btn--left {
+  left: 12px;
+}
+
+.floating-panel-btn--right {
+  right: 12px;
+}
+
 
 /* ─────────────────────────────────────────────────────────────────────
    HEADER
