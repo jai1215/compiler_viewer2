@@ -26,8 +26,8 @@ const MENU: MenuItem[] = [
     icon: <FolderOpen size={15} />,
     children: [
       { label: 'Open Workspace', path: '/project' },
-      { label: 'Project Summary', path: '/project/summary', disabled: false },
-      { label: 'Access Logs', path: '/logs', disabled: false },
+      { label: 'Project Summary', path: '/project/summary' },
+      { label: 'Access Logs', path: '/logs' },
     ],
   },
   {
@@ -35,8 +35,8 @@ const MENU: MenuItem[] = [
     icon: <GitBranch size={15} />,
     children: [
       { label: 'Source Graph', path: '/graph' },
-      { label: 'Compiler IR', path: '/graph/ir', disabled: true },
-      { label: 'Graph Search', path: '/graph/search', disabled: true },
+      { label: 'Compiler IR', path: '/graph/ir' },
+      { label: 'Graph Search', path: '/graph/search' },
     ],
   },
   {
@@ -44,16 +44,16 @@ const MENU: MenuItem[] = [
     icon: <Layers size={15} />,
     children: [
       { label: 'Tensor List', path: '/tensor' },
-      { label: 'Tensor Detail', path: '/tensor/detail', disabled: true },
+      { label: 'Tensor Detail', path: '/tensor/detail' },
     ],
   },
-  { label: 'Quantization', icon: <Zap size={15} />, path: '/quantization', disabled: true },
-  { label: 'Partition', icon: <Divide size={15} />, path: '/partition', disabled: true },
-  { label: 'Memory', icon: <MemoryStick size={15} />, path: '/memory', disabled: true },
-  { label: 'Scheduling', icon: <Clock size={15} />, path: '/scheduling', disabled: true },
-  { label: 'Profiling', icon: <BarChart2 size={15} />, path: '/profiling', disabled: true },
-  { label: 'Generated Code', icon: <Code2 size={15} />, path: '/code', disabled: true },
-  { label: 'Settings', icon: <Settings size={15} />, path: '/settings', disabled: true },
+  { label: 'Quantization', icon: <Zap size={15} />, path: '/quantization' },
+  { label: 'Partition', icon: <Divide size={15} />, path: '/partition' },
+  { label: 'Memory', icon: <MemoryStick size={15} />, path: '/memory' },
+  { label: 'Scheduling', icon: <Clock size={15} />, path: '/scheduling' },
+  { label: 'Profiling', icon: <BarChart2 size={15} />, path: '/profiling' },
+  { label: 'Generated Code', icon: <Code2 size={15} />, path: '/code' },
+  { label: 'Settings', icon: <Settings size={15} />, path: '/settings' },
 ];
 
 export default function MainMenu() {

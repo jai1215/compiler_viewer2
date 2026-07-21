@@ -71,3 +71,5 @@ samples/executorch/graph.json
 *.temp
 
 access.log
+backend/logs/access.log
+samples/debug_ir.json
