@@ -19,6 +19,8 @@ import ProfilingPage from './pages/ProfilingPage';
 import CodePage from './pages/CodePage';
 import SettingsPage from './pages/SettingsPage';
 import { useLayoutStore } from './stores/layoutStore';
+import UrlPathLoader from './components/UrlPathLoader';
+
 
 export default function App() {
   const isLeftMenuOpen = useLayoutStore((s) => s.isLeftMenuOpen);
@@ -31,6 +33,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <UrlPathLoader />
       <div
         className="app-shell"
         style={{

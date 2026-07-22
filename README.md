@@ -1,7 +1,7 @@
 # Compiler Viewer
 
 > 컴파일러가 생성하는 그래프, 텐서, 중간 IR, 메모리, 프로파일링 결과 및 생성 코드를 웹에서 확인하는 통합 분석 도구
-
+http://localhost:8800/graph?path=c:/project/graph_viewer/samples/resnet50/graph.json
 ---
 
 ## 시작하기

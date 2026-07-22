@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGraphStore } from '../../stores/graphStore';
-import { Search, Filter } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function GraphSearchPage() {
