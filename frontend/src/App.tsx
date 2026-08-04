@@ -5,6 +5,7 @@ import MainMenu from './layout/MainMenu';
 import DetailPanel from './layout/DetailPanel';
 import ProjectPage from './pages/ProjectPage';
 import ProjectSummaryPage from './pages/ProjectPage/ProjectSummaryPage';
+import ProjectViewerPage from './pages/ProjectPage/ProjectViewerPage';
 import AccessLogPage from './pages/AccessLogPage';
 import GraphPage from './pages/GraphPage';
 import CompilerIRPage from './pages/GraphPage/CompilerIRPage';
@@ -69,6 +70,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/project" replace />} />
             <Route path="/project" element={<ProjectPage />} />
+            <Route path="/project/viewer" element={<ProjectViewerPage />} />
             <Route path="/project/summary" element={<ProjectSummaryPage />} />
             <Route path="/logs" element={<AccessLogPage />} />
             

@@ -36,4 +36,12 @@ export const api = {
   listJsonFiles(dirPath: string): Promise<{ files: string[] }> {
     return request(`/project/list-json?dir_path=${encodeURIComponent(dirPath)}`);
   },
+
+  getStages(path: string): Promise<{ stages: Record<string, boolean> }> {
+    return request(`/project/stages?path=${encodeURIComponent(path)}`);
+  },
+
+  getStageData(path: string, stage: string): Promise<any> {
+    return request(`/project/stage-data?path=${encodeURIComponent(path)}&stage=${stage}`);
+  },
 };

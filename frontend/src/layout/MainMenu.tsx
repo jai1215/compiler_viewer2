@@ -1,8 +1,7 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  FolderOpen, GitBranch, Layers, Zap, Divide, MemoryStick,
-  Clock, BarChart2, Code2, Settings, ChevronRight, PanelLeftClose
+  FolderOpen, GitBranch, Layers, Settings, ChevronRight, PanelLeftClose
 } from 'lucide-react';
 import { useLayoutStore } from '../stores/layoutStore';
 
@@ -26,6 +25,7 @@ const MENU: MenuItem[] = [
     icon: <FolderOpen size={15} />,
     children: [
       { label: 'Open Workspace', path: '/project' },
+      { label: 'Stage Viewer', path: '/project/viewer' },
       { label: 'Project Summary', path: '/project/summary' },
       { label: 'Access Logs', path: '/logs' },
     ],
@@ -47,12 +47,6 @@ const MENU: MenuItem[] = [
       { label: 'Tensor Detail', path: '/tensor/detail' },
     ],
   },
-  { label: 'Quantization', icon: <Zap size={15} />, path: '/quantization' },
-  { label: 'Partition', icon: <Divide size={15} />, path: '/partition' },
-  { label: 'Memory', icon: <MemoryStick size={15} />, path: '/memory' },
-  { label: 'Scheduling', icon: <Clock size={15} />, path: '/scheduling' },
-  { label: 'Profiling', icon: <BarChart2 size={15} />, path: '/profiling' },
-  { label: 'Generated Code', icon: <Code2 size={15} />, path: '/code' },
   { label: 'Settings', icon: <Settings size={15} />, path: '/settings' },
 ];
 

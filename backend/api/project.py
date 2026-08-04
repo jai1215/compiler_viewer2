@@ -69,3 +69,45 @@ async def list_json_files(dir_path: str):
     # Deduplicate and sort
     files = sorted(set(files))
     return {"files": files[:100]}  # cap at 100
+
+
+@router.get("/stages")
+async def get_project_stages(path: str):
+    p = Path(path)
+    if not p.exists() or not p.is_dir():
+        raise HTTPException(status_code=404, detail="Workspace directory not found")
+
+    stages = {}
+    for stage in ["stage0", "stage1", "stage2", "stage3"]:
+        filename = "graph.json" if stage in ("stage0", "stage1") else ("hw_result.json" if stage == "stage2" else "cmd_plans.json")
+        stage_file = p / stage / filename
+        stages[stage] = stage_file.exists()
+
+    return {"stages": stages}
+
+
+@router.get("/stage-data")
+async def get_stage_data(path: str, stage: str):
+    p = Path(path)
+    if not p.exists() or not p.is_dir():
+        raise HTTPException(status_code=404, detail="Workspace directory not found")
+
+    if stage not in ("stage0", "stage1", "stage2", "stage3"):
+        raise HTTPException(status_code=400, detail="Invalid stage identifier")
+
+    filename = "graph.json" if stage in ("stage0", "stage1") else ("hw_result.json" if stage == "stage2" else "cmd_plans.json")
+    stage_file = p / stage / filename
+
+    if not stage_file.exists():
+        raise HTTPException(status_code=404, detail=f"Stage file not found: {stage}/{filename}")
+
+    try:
+        data = json.loads(stage_file.read_text(encoding="utf-8"))
+        if stage in ("stage0", "stage1"):
+            # Adapt compiler IR graphs to standard format
+            from services.adapter import GraphAdapter
+            data = GraphAdapter.adapt(data)
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read stage data: {str(e)}")
+

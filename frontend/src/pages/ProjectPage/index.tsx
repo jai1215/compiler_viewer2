@@ -23,6 +23,8 @@ const SAMPLE_PATHS = [
 export default function ProjectPage() {
   const navigate = useNavigate();
   const setProject = useProjectStore((s) => s.setProject);
+  const setStages = useProjectStore((s) => s.setStages);
+  const setActiveStage = useProjectStore((s) => s.setActiveStage);
   const setGraphData = useGraphStore((s) => s.setGraphData);
   const setGraphLoading = useGraphStore((s) => s.setLoading);
 
@@ -91,19 +93,44 @@ export default function ProjectPage() {
 
     try {
       const info = await api.openProject(path);
-      setProject(info);
-      addRecentWorkspace(path);
+      
+      // Check if it is a multi-stage project
+      const stageInfo = await api.getStages(path);
+      const hasStages = stageInfo.stages && Object.values(stageInfo.stages).some(Boolean);
 
-      if (info.graph_json_path) {
-        setGraphLoading(true);
-        const res = await api.loadGraph(info.graph_json_path);
-        setGraphData(res.data, res.path);
-        const format = res.data.model?.format ?? '';
-        const formatBadge = format ? ` [${format}]` : '';
-        setSuccess(`Opened workspace: ${info.name}${formatBadge}. Graph loaded (${res.data.subgraphs[0]?.operations.length ?? 0} ops).`);
-        setTimeout(() => navigate('/graph'), 600);
+      if (hasStages) {
+        setProject(info);
+        setStages(stageInfo.stages);
+        const firstAvailable = Object.keys(stageInfo.stages).find(k => stageInfo.stages[k]);
+        setActiveStage(firstAvailable || null);
+        addRecentWorkspace(path);
+
+        if (firstAvailable && (firstAvailable === 'stage0' || firstAvailable === 'stage1')) {
+          setGraphLoading(true);
+          const data = await api.getStageData(path, firstAvailable);
+          setGraphData(data, `${path}/${firstAvailable}/graph.json`);
+          setGraphLoading(false);
+        }
+        
+        setSuccess(`Opened multi-stage project: ${info.name}. Redirecting to Stage Viewer…`);
+        setTimeout(() => navigate('/project/viewer'), 600);
       } else {
-        setSuccess(`Workspace opened: ${info.name}. No graph file found – enter the path below.`);
+        setProject(info);
+        setStages(null);
+        setActiveStage(null);
+        addRecentWorkspace(path);
+
+        if (info.graph_json_path) {
+          setGraphLoading(true);
+          const res = await api.loadGraph(info.graph_json_path);
+          setGraphData(res.data, res.path);
+          const format = res.data.model?.format ?? '';
+          const formatBadge = format ? ` [${format}]` : '';
+          setSuccess(`Opened workspace: ${info.name}${formatBadge}. Graph loaded (${res.data.subgraphs[0]?.operations.length ?? 0} ops).`);
+          setTimeout(() => navigate('/graph'), 600);
+        } else {
+          setSuccess(`Workspace opened: ${info.name}. No graph file found – enter the path below.`);
+        }
       }
     } catch (e: unknown) {
       setError((e as Error).message);

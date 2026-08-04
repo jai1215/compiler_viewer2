@@ -27,6 +27,8 @@ const addPathToRecent = (path: string) => {
 export default function UrlPathLoader() {
   const navigate = useNavigate();
   const setProject = useProjectStore((s) => s.setProject);
+  const setStages = useProjectStore((s) => s.setStages);
+  const setActiveStage = useProjectStore((s) => s.setActiveStage);
   const setGraphData = useGraphStore((s) => s.setGraphData);
   
   const [isLoading, setIsLoading] = useState(false);
@@ -111,21 +113,49 @@ export default function UrlPathLoader() {
           // Open project
           const info = await api.openProject(targetPath!);
           
-          // Determine path to load: if info has graph_json_path, use that. Otherwise use targetPath.
-          const loadPath = info.graph_json_path || targetPath!;
-          setProject({ ...info, graph_json_path: loadPath });
-          
-          // Load graph data
-          const res = await api.loadGraph(loadPath);
-          setGraphData(res.data, res.path);
-          
-          // Add to recent files/workspaces list
-          addPathToRecent(targetPath!);
-          
-          // Redirect to the graph view page
-          const currentPath = window.location.pathname;
-          if (!currentPath.startsWith('/graph')) {
-            navigate('/graph');
+          // Check if it is a multi-stage project
+          const stageInfo = await api.getStages(targetPath!);
+          const hasStages = stageInfo.stages && Object.values(stageInfo.stages).some(Boolean);
+
+          if (hasStages) {
+            setProject(info);
+            setStages(stageInfo.stages);
+            const firstAvailable = Object.keys(stageInfo.stages).find(k => stageInfo.stages[k]);
+            setActiveStage(firstAvailable || null);
+
+            // Load graph data for Stage 0 or 1 if that's what we default to
+            if (firstAvailable && (firstAvailable === 'stage0' || firstAvailable === 'stage1')) {
+              const data = await api.getStageData(targetPath!, firstAvailable);
+              setGraphData(data, `${targetPath!}/${firstAvailable}/graph.json`);
+            }
+
+            // Add to recent workspaces
+            addPathToRecent(targetPath!);
+
+            // Redirect to the stage viewer page
+            const currentPath = window.location.pathname;
+            if (!currentPath.startsWith('/project/viewer')) {
+              navigate('/project/viewer');
+            }
+          } else {
+            // Determine path to load: if info has graph_json_path, use that. Otherwise use targetPath.
+            const loadPath = info.graph_json_path || targetPath!;
+            setProject({ ...info, graph_json_path: loadPath });
+            setStages(null);
+            setActiveStage(null);
+            
+            // Load graph data
+            const res = await api.loadGraph(loadPath);
+            setGraphData(res.data, res.path);
+            
+            // Add to recent files/workspaces list
+            addPathToRecent(targetPath!);
+            
+            // Redirect to the graph view page
+            const currentPath = window.location.pathname;
+            if (!currentPath.startsWith('/graph')) {
+              navigate('/graph');
+            }
           }
         } catch (err: any) {
           console.error('Failed to auto-load path from URL:', err);
