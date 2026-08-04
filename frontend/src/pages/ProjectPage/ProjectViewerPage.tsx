@@ -18,25 +18,7 @@ import {
   FileJson
 } from 'lucide-react';
 
-const ROLE_COLORS: Record<string, string> = {
-  // Cool colors for DMA
-  PARAM_DMA: '#2563eb', // Indigo-blue
-  IF0_DMA: '#4f46e5',   // Indigo
-  WT_DMA: '#7c3aed',    // Purple
-  OF0_DMA: '#0891b2',   // Cyan
-  
-  // Warm colors for CFC / CECFC
-  PARAM_CFC: '#f97316',  // Orange
-  IF0_CECFC: '#10b981',  // Emerald
-  WT_CECFC: '#eab308',  // Yellow
-  OF0_CECFC: '#ef4444',  // Red
-};
-
-function getRoleColor(role: string): string {
-  if (ROLE_COLORS[role]) return ROLE_COLORS[role];
-  if (role.includes('DMA')) return '#3b82f6'; // general DMA blue
-  return '#f43f5e'; // general CFC/CECFC rose
-}
+import { getRoleColor, VIEWER_CONFIG } from '../../config';
 
 export default function ProjectViewerPage() {
   const project = useProjectStore((s) => s.project);
@@ -53,8 +35,8 @@ export default function ProjectViewerPage() {
   const [selectedOp, setSelectedOp] = useState<string>('7');
   const [hoveredSlot, setHoveredSlot] = useState<any>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
-  const [zoomX, setZoomX] = useState<number>(100);
-  const [zoomY, setZoomY] = useState<number>(16); // compact default
+  const [zoomX, setZoomX] = useState<number>(VIEWER_CONFIG.gantt.defaultZoomX);
+  const [zoomY, setZoomY] = useState<number>(VIEWER_CONFIG.gantt.defaultZoomY);
   const [visibleRoles, setVisibleRoles] = useState<Record<string, boolean>>({});
 
   // Dynamically collect unique roles for the selected op
@@ -485,16 +467,16 @@ export default function ProjectViewerPage() {
                       {/* Zoom Controls */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#131c31', padding: '4px 8px', borderRadius: '6px', border: '1px solid #233150' }}>
                         <span style={{ fontSize: '10px', fontWeight: '600', color: '#94a3b8' }}>Width:</span>
-                        <button onClick={() => setZoomX(prev => Math.max(50, prev - 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                        <button onClick={() => setZoomX(prev => Math.max(VIEWER_CONFIG.gantt.minZoomX, prev - 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
                         <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomX}%</span>
-                        <button onClick={() => setZoomX(prev => Math.min(400, prev + 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                        <button onClick={() => setZoomX(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomX, prev + 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
                         
                         <div style={{ width: '1px', height: '12px', background: '#233150', margin: '0 4px' }} />
 
                         <span style={{ fontSize: '10px', fontWeight: '600', color: '#94a3b8' }}>Height:</span>
-                        <button onClick={() => setZoomY(prev => Math.max(10, prev - 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                        <button onClick={() => setZoomY(prev => Math.max(VIEWER_CONFIG.gantt.minZoomY, prev - 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
                         <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomY}px</span>
-                        <button onClick={() => setZoomY(prev => Math.min(40, prev + 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                        <button onClick={() => setZoomY(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomY, prev + 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
                       </div>
                     </div>
 
