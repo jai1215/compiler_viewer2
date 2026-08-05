@@ -15,10 +15,13 @@ import {
   TrendingUp,
   Sliders,
   HelpCircle,
-  FileJson
+  FileJson,
+  Sun,
+  Moon
 } from 'lucide-react';
 
-import { getRoleColor, VIEWER_CONFIG } from '../../config';
+import { getRoleColor, VIEWER_CONFIG, UI_THEME_DARK, UI_THEME_LIGHT } from '../../config';
+import { useThemeStore } from '../../stores/themeStore';
 
 export default function ProjectViewerPage() {
   const project = useProjectStore((s) => s.project);
@@ -26,6 +29,10 @@ export default function ProjectViewerPage() {
   const activeStage = useProjectStore((s) => s.activeStage);
   const setActiveStage = useProjectStore((s) => s.setActiveStage);
   const setGraphData = useGraphStore((s) => s.setGraphData);
+
+  const theme = useThemeStore((s) => s.theme);
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
+  const UI_THEME = theme === 'dark' ? UI_THEME_DARK : UI_THEME_LIGHT;
 
   const [stageData, setStageData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,6 +45,48 @@ export default function ProjectViewerPage() {
   const [zoomX, setZoomX] = useState<number>(VIEWER_CONFIG.gantt.defaultZoomX);
   const [zoomY, setZoomY] = useState<number>(VIEWER_CONFIG.gantt.defaultZoomY);
   const [visibleRoles, setVisibleRoles] = useState<Record<string, boolean>>({});
+  const [isTensorLayoutsCollapsed, setIsTensorLayoutsCollapsed] = useState(false);
+
+  // Stage 3 States
+  const [selectedLayerIdx, setSelectedLayerIdx] = useState<number>(0);
+  const [stage3Tab, setStage3Tab] = useState<'flow' | 'dma' | 'compute' | 'raw'>('flow');
+
+  // Helper mapping function for blocks
+  const getBlockForRole = (role: string): string | null => {
+    const upper = role.toUpperCase();
+    if (upper.includes('CECFC') || upper.includes('CFC')) return 'CECFC';
+    if (upper.includes('DMA')) return 'DMA';
+    if (upper.includes('TM')) return 'TM';
+    if (upper.includes('PVE')) return 'PVE';
+    return null;
+  };
+
+  // Helper check methods for blocks
+  const isBlockChecked = (block: string) => {
+    const rolesInBlock = uniqueRoles.filter(role => getBlockForRole(role) === block);
+    if (rolesInBlock.length === 0) return false;
+    return rolesInBlock.every(role => visibleRoles[role] !== false);
+  };
+
+  const isBlockIndeterminate = (block: string) => {
+    const rolesInBlock = uniqueRoles.filter(role => getBlockForRole(role) === block);
+    if (rolesInBlock.length === 0) return false;
+    const visibleCount = rolesInBlock.filter(role => visibleRoles[role] !== false).length;
+    return visibleCount > 0 && visibleCount < rolesInBlock.length;
+  };
+
+  const handleBlockToggle = (block: string) => {
+    const rolesInBlock = uniqueRoles.filter(role => getBlockForRole(role) === block);
+    if (rolesInBlock.length === 0) return;
+    const anyVisible = rolesInBlock.some(role => visibleRoles[role] !== false);
+    setVisibleRoles(prev => {
+      const next = { ...prev };
+      rolesInBlock.forEach(role => {
+        next[role] = !anyVisible;
+      });
+      return next;
+    });
+  };
 
   // Dynamically collect unique roles for the selected op
   const uniqueRoles = useMemo(() => {
@@ -52,6 +101,15 @@ export default function ProjectViewerPage() {
     });
     return Array.from(rolesSet).sort();
   }, [stageData, selectedOp]);
+
+  const availableBlocks = useMemo(() => {
+    const blocks = new Set<string>();
+    uniqueRoles.forEach(role => {
+      const block = getBlockForRole(role);
+      if (block) blocks.add(block);
+    });
+    return Array.from(blocks);
+  }, [uniqueRoles]);
 
   // 1. Fetch stage content when activeStage changes
   useEffect(() => {
@@ -79,6 +137,11 @@ export default function ProjectViewerPage() {
             } else if (keys.length > 0) {
               setSelectedOp(keys[0]);
             }
+          }
+
+          if (activeStage === 'stage3') {
+            setSelectedLayerIdx(0);
+            setStage3Tab('flow');
           }
         }
       } catch (err: any) {
@@ -223,43 +286,52 @@ export default function ProjectViewerPage() {
           boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
           maxWidth: '320px',
           fontSize: '11px',
-          color: '#cbd5e1',
+          color: UI_THEME.textLight,
           pointerEvents: 'none',
           fontFamily: 'var(--font-mono)',
           lineHeight: '1.4',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', borderBottom: '1px solid #1e293b', paddingBottom: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '6px' }}>
           <span style={{ fontWeight: '700', color: getRoleColor(hoveredSlot.role) }}>{hoveredSlot.role}</span>
-          <span style={{ background: '#1e293b', color: '#94a3b8', borderRadius: '4px', padding: '1px 6px', fontSize: '10px' }}>Slot #{hoveredSlot.bankslot_id}</span>
+          <span style={{ background: '#1e293b', color: UI_THEME.textMuted, borderRadius: '4px', padding: '1px 6px', fontSize: '10px' }}>Slot #{hoveredSlot.bankslot_id}</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: '4px' }}>
-          <span style={{ color: '#94a3b8' }}>Bank Index:</span>
+          <span style={{ color: UI_THEME.textMuted }}>Bank Index:</span>
           <span>{hoveredSlot.bank_idx}</span>
           
-          <span style={{ color: '#94a3b8' }}>Semaphore:</span>
-          <span style={{ color: '#38bdf8', fontWeight: '600' }}>{hoveredSlot.semaphore} (spans {hoveredSlot.start} → {hoveredSlot.end})</span>
+          <span style={{ color: UI_THEME.textMuted }}>Semaphore:</span>
+          <span style={{ color: UI_THEME.accentCyan, fontWeight: '600' }}>{hoveredSlot.semaphore} (spans {hoveredSlot.start} → {hoveredSlot.end})</span>
           
-          <span style={{ color: '#94a3b8' }}>Data Type:</span>
+          <span style={{ color: UI_THEME.textMuted }}>Data Type:</span>
           <span>{hoveredSlot.data_type}</span>
           
-          <span style={{ color: '#94a3b8' }}>Size:</span>
+          <span style={{ color: UI_THEME.textMuted }}>Size:</span>
           <span>{(hoveredSlot.size / 1024).toFixed(1)} kB ({hoveredSlot.size} B)</span>
           
-          <span style={{ color: '#94a3b8' }}>Tensor IDs:</span>
+          <span style={{ color: UI_THEME.textMuted }}>Tensor IDs:</span>
           <span style={{ color: '#10b981' }}>{hoveredSlot.tensor_idx?.join(', ') || 'N/A'}</span>
 
           {hoveredSlot.tcm_shape && (
             <>
-              <span style={{ color: '#94a3b8' }}>TCM Shape:</span>
+              <span style={{ color: UI_THEME.textMuted }}>TCM Shape:</span>
               <span>[{hoveredSlot.tcm_shape.join('×')}]</span>
             </>
           )}
 
           {hoveredSlot.subblock_idx && (
             <>
-              <span style={{ color: '#94a3b8' }}>Subblock:</span>
+              <span style={{ color: UI_THEME.textMuted }}>Subblock:</span>
               <span>[{hoveredSlot.subblock_idx.join(', ')}]</span>
+            </>
+          )}
+
+          {hoveredSlot.va && Object.keys(hoveredSlot.va).length > 0 && (
+            <>
+              <span style={{ color: UI_THEME.textMuted }}>VA:</span>
+              <span style={{ color: UI_THEME.accentAmber }}>
+                {Object.entries(hoveredSlot.va).map(([k, v]) => `${k}:${v}`).join(', ')}
+              </span>
             </>
           )}
         </div>
@@ -283,64 +355,87 @@ export default function ProjectViewerPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#090d16', color: '#f8fafc', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: UI_THEME.background, color: UI_THEME.textMain, overflow: 'hidden' }}>
       
       {/* 1. Header showing project workspace path */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 24px', borderBottom: '1px solid #1e293b', background: '#0d1321' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 24px', borderBottom: '1px solid ' + UI_THEME.cardBorder, background: UI_THEME.cardBg }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ padding: '6px', background: 'rgba(56, 189, 248, 0.1)', borderRadius: '6px', color: '#38bdf8' }}>
+          <div style={{ padding: '6px', background: `rgba(${parseInt(UI_THEME.accentCyan.slice(1,3),16)}, ${parseInt(UI_THEME.accentCyan.slice(3,5),16)}, ${parseInt(UI_THEME.accentCyan.slice(5,7),16)}, 0.1)`, borderRadius: '6px', color: UI_THEME.accentCyan }}>
             <Cpu size={18} />
           </div>
           <div>
             <div style={{ fontSize: '14px', fontWeight: '700' }}>NPU Compiler Stage Viewer</div>
-            <div style={{ fontSize: '11px', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+            <div style={{ fontSize: '11px', color: UI_THEME.textMuted, display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
               <span>Workspace:</span>
-              <code style={{ background: '#1e293b', padding: '1px 6px', borderRadius: '4px', color: '#cbd5e1' }}>{project.path}</code>
+              <code style={{ background: UI_THEME.controlHoverBg, padding: '1px 6px', borderRadius: '4px', color: UI_THEME.textLight }}>{project.path}</code>
             </div>
           </div>
         </div>
 
-        {/* 2. Top-level stage tabs */}
-        <div style={{ display: 'flex', background: '#131c31', padding: '4px', borderRadius: '8px', border: '1px solid #233150' }}>
-          {['stage0', 'stage1', 'stage2', 'stage3'].map((stageKey) => {
-            const exists = stages ? !!stages[stageKey] : false;
-            const isActive = activeStage === stageKey;
-            
-            let label = '';
-            if (stageKey === 'stage0') label = 'Stage 0: Input';
-            if (stageKey === 'stage1') label = 'Stage 1: Output';
-            if (stageKey === 'stage2') label = 'Stage 2: Scheduling';
-            if (stageKey === 'stage3') label = 'Stage 3: Commands';
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          {/* 2. Top-level stage tabs */}
+          <div style={{ display: 'flex', background: UI_THEME.tabOuterBg, padding: '4px', borderRadius: '8px', border: '1px solid ' + UI_THEME.tabOuterBorder }}>
+            {['stage0', 'stage1', 'stage2', 'stage3'].map((stageKey) => {
+              const exists = stages ? !!stages[stageKey] : false;
+              const isActive = activeStage === stageKey;
+              
+              let label = '';
+              if (stageKey === 'stage0') label = 'Stage 0: Input';
+              if (stageKey === 'stage1') label = 'Stage 1: Output';
+              if (stageKey === 'stage2') label = 'Stage 2: Scheduling';
+              if (stageKey === 'stage3') label = 'Stage 3: Commands';
+  
+              return (
+                <button
+                  key={stageKey}
+                  onClick={() => exists && handleTabChange(stageKey)}
+                  disabled={!exists}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    fontSize: '11px',
+                    fontWeight: '600',
+                    cursor: exists ? 'pointer' : 'not-allowed',
+                    background: isActive ? UI_THEME.tabActiveBg : 'transparent',
+                    color: isActive ? UI_THEME.tabActiveText : exists ? UI_THEME.tabInactiveText : UI_THEME.tabDisabledText,
+                    transition: 'all 0.2s',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    boxShadow: isActive ? `0 4px 10px -2px rgba(${parseInt(UI_THEME.tabActiveBg.slice(1,3),16)}, ${parseInt(UI_THEME.tabActiveBg.slice(3,5),16)}, ${parseInt(UI_THEME.tabActiveBg.slice(5,7),16)}, 0.4)` : 'none'
+                  }}
+                >
+                  {stageKey === 'stage0' && <GitBranch size={13} />}
+                  {stageKey === 'stage1' && <GitBranch size={13} />}
+                  {stageKey === 'stage2' && <Clock size={13} />}
+                  {stageKey === 'stage3' && <Sliders size={13} />}
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-            return (
-              <button
-                key={stageKey}
-                onClick={() => exists && handleTabChange(stageKey)}
-                disabled={!exists}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  fontSize: '11px',
-                  fontWeight: '600',
-                  cursor: exists ? 'pointer' : 'not-allowed',
-                  background: isActive ? '#38bdf8' : 'transparent',
-                  color: isActive ? '#0f172a' : exists ? '#94a3b8' : '#475569',
-                  transition: 'all 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: isActive ? '0 4px 10px -2px rgba(56, 189, 248, 0.4)' : 'none'
-                }}
-              >
-                {stageKey === 'stage0' && <GitBranch size={13} />}
-                {stageKey === 'stage1' && <GitBranch size={13} />}
-                {stageKey === 'stage2' && <Clock size={13} />}
-                {stageKey === 'stage3' && <Sliders size={13} />}
-                {label}
-              </button>
-            );
-          })}
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: UI_THEME.controlBg,
+              border: '1px solid ' + UI_THEME.controlBorder,
+              borderRadius: '8px',
+              width: '32px',
+              height: '32px',
+              cursor: 'pointer',
+              color: UI_THEME.controlText,
+              transition: 'all 0.2s',
+            }}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
         </div>
       </div>
 
@@ -349,7 +444,7 @@ export default function ProjectViewerPage() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
           <div style={{ width: '32px', height: '32px', border: '3px solid rgba(255,255,255,0.05)', borderTop: '3px solid #38bdf8', borderRadius: '50%', animation: 'stage-spin 0.8s linear infinite' }} />
           <style dangerouslySetInnerHTML={{__html: `@keyframes stage-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}} />
-          <div style={{ fontSize: '12px', color: '#94a3b8' }}>Loading stage content…</div>
+          <div style={{ fontSize: '12px', color: UI_THEME.textMuted }}>Loading stage content…</div>
         </div>
       )}
 
@@ -357,7 +452,7 @@ export default function ProjectViewerPage() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', color: '#f87171' }}>
           <span style={{ fontSize: '32px', marginBottom: '12px' }}>⚠</span>
           <div style={{ fontSize: '15px', fontWeight: '700' }}>Error Loading Stage</div>
-          <p style={{ fontSize: '13px', color: '#cbd5e1', marginTop: '6px', maxWidth: '500px', textAlign: 'center', lineHeight: '1.5' }}>{error}</p>
+          <p style={{ fontSize: '13px', color: UI_THEME.textLight, marginTop: '6px', maxWidth: '500px', textAlign: 'center', lineHeight: '1.5' }}>{error}</p>
         </div>
       )}
 
@@ -373,15 +468,15 @@ export default function ProjectViewerPage() {
           )}
 
           {/* Stage 2 Panel: Scheduling Visualization */}
-          {activeStage === 'stage2' && stageData && (
+          {activeStage === 'stage2' && stageData && stageData.layer_schedule_plans && (
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
               {/* Op selector and basic info */}
               <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '24px', alignItems: 'start' }}>
                 
                 {/* Op selector card */}
-                <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '16px' }}>
-                  <label htmlFor="op-select" style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+                <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '16px' }}>
+                  <label htmlFor="op-select" style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.textMuted, textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                     Select Scheduled Op
                   </label>
                   <select
@@ -391,10 +486,10 @@ export default function ProjectViewerPage() {
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      background: '#131c31',
-                      border: '1px solid #233150',
+                      background: UI_THEME.controlBg,
+                      border: '1px solid ' + UI_THEME.controlBorder,
                       borderRadius: '6px',
-                      color: '#fff',
+                      color: UI_THEME.controlText,
                       fontSize: '13px',
                       fontWeight: '600',
                       outline: 'none',
@@ -408,128 +503,179 @@ export default function ProjectViewerPage() {
                     ))}
                   </select>
 
-                  <div style={{ marginTop: '16px', borderTop: '1px solid #1e293b', paddingTop: '16px', fontSize: '11px', color: '#94a3b8', lineHeight: '1.6' }}>
+                  <div style={{ marginTop: '16px', borderTop: '1px solid ' + UI_THEME.cardBorder, paddingTop: '16px', fontSize: '11px', color: UI_THEME.textMuted, lineHeight: '1.6' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <span>Scheduler:</span>
-                      <span style={{ color: '#cbd5e1', fontWeight: '600' }}>
-                        {stageData.layer_schedule_plans[selectedOp]?.scheduler_names?.[selectedOp] || 'N/A'}
+                      <span style={{ color: UI_THEME.textLight, fontWeight: '600' }}>
+                        {stageData.layer_schedule_plans?.[selectedOp]?.scheduler_names?.[selectedOp] || 'N/A'}
                       </span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <span>Layer Index:</span>
-                      <span style={{ color: '#cbd5e1', fontWeight: '600' }}>
-                        {stageData.layer_schedule_plans[selectedOp]?.layer_idx ?? 'N/A'}
+                      <span style={{ color: UI_THEME.textLight, fontWeight: '600' }}>
+                        {stageData.layer_schedule_plans?.[selectedOp]?.layer_idx ?? 'N/A'}
                       </span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>Engine Cores (CE):</span>
-                      <span style={{ color: '#cbd5e1', fontWeight: '600' }}>
-                        {stageData.layer_schedule_plans[selectedOp]?.ce_num ?? 'N/A'}
+                      <span style={{ color: UI_THEME.textLight, fontWeight: '600' }}>
+                        {stageData.layer_schedule_plans?.[selectedOp]?.ce_num ?? 'N/A'}
                       </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Flags card */}
-                {stageData.layer_schedule_plans[selectedOp]?.flags?.[selectedOp] && (
-                  <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '16px' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Info size={13} /> Scheduling Method Flags
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                      {Object.entries(stageData.layer_schedule_plans[selectedOp].flags[selectedOp]).map(([key, val]) => (
-                        <div key={key} style={{ background: '#131c31', border: '1px solid #233150', borderRadius: '6px', padding: '8px 12px' }}>
-                          <div style={{ fontSize: '10px', color: '#94a3b8', fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>{key}</div>
-                          <div style={{ fontSize: '12px', fontWeight: '700', color: val === null || val === false ? '#64748b' : '#38bdf8', marginTop: '4px' }}>
-                            {val === null ? 'NULL' : String(val)}
-                          </div>
+                {stageData.layer_schedule_plans?.[selectedOp]?.flags && Object.keys(stageData.layer_schedule_plans?.[selectedOp]?.flags || {}).length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+                    {Object.entries(stageData.layer_schedule_plans?.[selectedOp]?.flags || {}).map(([subOpKey, subOpFlags]: [string, any]) => (
+                      <div key={subOpKey} style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '16px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.textMuted, textTransform: 'uppercase', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Info size={13} /> Scheduling Method Flags (Sub Op {subOpKey})
                         </div>
-                      ))}
-                    </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                          {Object.entries(subOpFlags).map(([key, val]) => (
+                            <div key={key} style={{ background: UI_THEME.controlBg, border: '1px solid ' + UI_THEME.controlBorder, borderRadius: '6px', padding: '8px 12px' }}>
+                              <div style={{ fontSize: '10px', color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>{key}</div>
+                              <div style={{ fontSize: '12px', fontWeight: '700', color: val === null || val === false ? UI_THEME.tabDisabledText : UI_THEME.accentCyan, marginTop: '4px' }}>
+                                {val === null ? 'NULL' : typeof val === 'object' ? JSON.stringify(val) : String(val)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
 
               {/* Bank Allocation Gantt Chart */}
               {bankAllocationTimeline && bankAllocationTimeline[Object.keys(bankAllocationTimeline)[0]] ? (
-                <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '20px', display: 'flex', flexDirection: 'column' }}>
                   
                   {/* Module header, Zoom Controls & Role legend */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #1e293b', paddingBottom: '12px', marginBottom: '16px', gap: '12px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '12px', marginBottom: '16px', gap: '12px' }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <TrendingUp size={16} style={{ color: '#38bdf8' }} />
+                        <TrendingUp size={16} style={{ color: UI_THEME.accentCyan }} />
                         <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>
                           Bank Allocation Timeline ({Object.keys(bankAllocationTimeline)[0]})
                         </h4>
                       </div>
                       
                       {/* Zoom Controls */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#131c31', padding: '4px 8px', borderRadius: '6px', border: '1px solid #233150' }}>
-                        <span style={{ fontSize: '10px', fontWeight: '600', color: '#94a3b8' }}>Width:</span>
-                        <button onClick={() => setZoomX(prev => Math.max(VIEWER_CONFIG.gantt.minZoomX, prev - 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: UI_THEME.controlBg, padding: '4px 8px', borderRadius: '6px', border: '1px solid ' + UI_THEME.controlBorder }}>
+                        <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Width:</span>
+                        <button onClick={() => setZoomX(prev => Math.max(VIEWER_CONFIG.gantt.minZoomX, prev - 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
                         <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomX}%</span>
-                        <button onClick={() => setZoomX(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomX, prev + 25))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                        <button onClick={() => setZoomX(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomX, prev + 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
                         
                         <div style={{ width: '1px', height: '12px', background: '#233150', margin: '0 4px' }} />
 
-                        <span style={{ fontSize: '10px', fontWeight: '600', color: '#94a3b8' }}>Height:</span>
-                        <button onClick={() => setZoomY(prev => Math.max(VIEWER_CONFIG.gantt.minZoomY, prev - 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                        <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Height:</span>
+                        <button onClick={() => setZoomY(prev => Math.max(VIEWER_CONFIG.gantt.minZoomY, prev - 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
                         <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomY}px</span>
-                        <button onClick={() => setZoomY(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomY, prev + 2))} style={{ background: '#1e293b', border: 'none', color: '#fff', borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                        <button onClick={() => setZoomY(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomY, prev + 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
                       </div>
                     </div>
 
                     {/* Role Legends with Checkboxes */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                      {uniqueRoles.map((role) => {
-                        const color = getRoleColor(role);
-                        const isVisible = visibleRoles[role] !== false;
-                        return (
-                          <label
-                            key={role}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              fontSize: '10px',
-                              cursor: 'pointer',
-                              userSelect: 'none',
-                              color: isVisible ? '#cbd5e1' : '#475569',
-                              transition: 'color 0.2s',
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isVisible}
-                              onChange={() => {
-                                setVisibleRoles((prev) => ({
-                                  ...prev,
-                                  [role]: prev[role] === false ? true : false,
-                                }));
-                              }}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                      {/* Block Level Controls */}
+                      {availableBlocks.length > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderRight: '1px solid ' + UI_THEME.cardBorder, paddingRight: '12px', marginRight: '4px' }}>
+                          <span style={{ fontSize: '10px', color: UI_THEME.textMuted, fontWeight: '700', marginRight: '4px' }}>Blocks:</span>
+                          {availableBlocks.map((block) => {
+                            const checked = isBlockChecked(block);
+                            const indeterminate = isBlockIndeterminate(block);
+                            return (
+                              <label key={block} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', color: '#cbd5e1', cursor: 'pointer', userSelect: 'none' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  ref={(el) => { if (el) el.indeterminate = indeterminate; }}
+                                  onChange={() => handleBlockToggle(block)}
+                                  style={{ cursor: 'pointer', accentColor: UI_THEME.accentCyan, margin: 0 }}
+                                />
+                                <span style={{ fontWeight: '700' }}>{block}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Individual Roles */}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                        {uniqueRoles.map((role) => {
+                          const color = getRoleColor(role);
+                          const isVisible = visibleRoles[role] !== false;
+                          return (
+                            <label
+                              key={role}
                               style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                fontSize: '10px',
                                 cursor: 'pointer',
-                                accentColor: color,
-                                margin: 0,
+                                userSelect: 'none',
+                                color: isVisible ? '#cbd5e1' : '#475569',
+                                transition: 'color 0.2s',
                               }}
-                            />
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: color, display: 'inline-block' }} />
-                            <span>{role}</span>
-                          </label>
-                        );
-                      })}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isVisible}
+                                onChange={() => {
+                                  setVisibleRoles((prev) => ({
+                                    ...prev,
+                                    [role]: prev[role] === false ? true : false,
+                                  }));
+                                }}
+                                style={{
+                                  cursor: 'pointer',
+                                  accentColor: color,
+                                  margin: 0,
+                                }}
+                              />
+                              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: color, display: 'inline-block' }} />
+                              <span>{role}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
                   {/* Gantt Timeline wrapper with overflow scroll */}
-                  <div style={{ width: '100%', overflowX: 'auto', border: '1px solid #1e293b', borderRadius: '8px', background: '#080c14' }}>
+                  <div style={{ width: '100%', overflowX: 'auto', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', background: UI_THEME.background }}>
                     <div style={{ width: `${zoomX}%`, minWidth: '100%', padding: '12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
                       {Object.entries(bankAllocationTimeline).map(([modName, modTimeline]: [string, any]) => {
                         const { maxSemaphore, checkpoints, bankLanes } = modTimeline;
                         const banks = Object.keys(bankLanes).map((k) => parseInt(k)).sort((a, b) => a - b);
                         const totalBanks = banks.length > 0 ? Math.max(...banks) + 1 : 16;
-                        const bankIndices = Array.from({ length: totalBanks }, (_, i) => i);
+                        
+                        // Group empty banks to represent as '...'
+                        const renderItems: Array<{ type: 'bank'; idx: number } | { type: 'skip'; start: number; end: number }> = [];
+                        let skipStart: number | null = null;
+
+                        for (let i = 0; i < totalBanks; i++) {
+                          const isEmpty = !bankLanes[i] || !bankLanes[i].slots || bankLanes[i].slots.length === 0;
+                          if (isEmpty) {
+                            if (skipStart === null) {
+                              skipStart = i;
+                            }
+                          } else {
+                            if (skipStart !== null) {
+                              renderItems.push({ type: 'skip', start: skipStart, end: i - 1 });
+                              skipStart = null;
+                            }
+                            renderItems.push({ type: 'bank', idx: i });
+                          }
+                        }
+                        if (skipStart !== null) {
+                          renderItems.push({ type: 'skip', start: skipStart, end: totalBanks - 1 });
+                        }
 
                         return (
                           <div key={modName} style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -550,7 +696,7 @@ export default function ProjectViewerPage() {
                                         left: `${leftPct}%`,
                                         transform: 'translateX(-50%)',
                                         fontSize: '9px',
-                                        color: '#94a3b8',
+                                        color: UI_THEME.textMuted,
                                         fontFamily: 'var(--font-mono)',
                                         fontWeight: '700',
                                         top: '0px',
@@ -564,8 +710,45 @@ export default function ProjectViewerPage() {
                             </div>
 
                             {/* Lanes content */}
-                            <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid #1e293b', borderRadius: '6px', overflow: 'hidden', background: '#080c14' }}>
-                              {bankIndices.map((bIdx) => {
+                            <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '6px', overflow: 'hidden', background: UI_THEME.background }}>
+                              {renderItems.map((item) => {
+                                if (item.type === 'skip') {
+                                  return (
+                                    <div
+                                      key={`skip-${item.start}-${item.end}`}
+                                      style={{
+                                        display: 'flex',
+                                        borderBottom: '1px solid ' + UI_THEME.gridLine,
+                                        height: '24px',
+                                        alignItems: 'center',
+                                        background: 'rgba(255, 255, 255, 0.02)'
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          width: '80px',
+                                          flexShrink: 0,
+                                          background: UI_THEME.cardBg,
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'center',
+                                          borderRight: '1px solid #1e293b',
+                                          fontSize: '10px',
+                                          fontWeight: '600',
+                                          color: UI_THEME.textMuted,
+                                          height: '100%',
+                                        }}
+                                      >
+                                        ...
+                                      </div>
+                                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: '16px', color: UI_THEME.textMuted, fontSize: '10px', fontStyle: 'italic' }}>
+                                        Banks #{item.start} ~ #{item.end} are empty
+                                      </div>
+                                    </div>
+                                  );
+                                }
+
+                                const bIdx = item.idx;
                                 const bData = bankLanes[bIdx] || { slots: [], totalLanes: 1 };
                                 const rowHeight = bData.totalLanes * (zoomY + 4) + 4;
 
@@ -574,7 +757,7 @@ export default function ProjectViewerPage() {
                                     key={bIdx}
                                     style={{
                                       display: 'flex',
-                                      borderBottom: bIdx === totalBanks - 1 ? 'none' : '1px solid #111a2e',
+                                      borderBottom: bIdx === totalBanks - 1 ? 'none' : '1px solid ' + UI_THEME.gridLine,
                                       minHeight: `${rowHeight}px`,
                                       alignItems: 'stretch',
                                     }}
@@ -584,14 +767,14 @@ export default function ProjectViewerPage() {
                                       style={{
                                         width: '80px',
                                         flexShrink: 0,
-                                        background: '#0d1321',
+                                        background: UI_THEME.cardBg,
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         borderRight: '1px solid #1e293b',
                                         fontSize: '10px',
                                         fontWeight: '600',
-                                        color: '#94a3b8',
+                                        color: UI_THEME.textMuted,
                                         padding: '2px',
                                       }}
                                     >
@@ -611,7 +794,7 @@ export default function ProjectViewerPage() {
                                               left: `${leftPct}%`,
                                               top: 0,
                                               bottom: 0,
-                                              borderLeft: '1px dashed #111a2e',
+                                              borderLeft: '1px dashed ' + UI_THEME.gridLine,
                                               zIndex: 1,
                                               pointerEvents: 'none',
                                             }}
@@ -669,7 +852,7 @@ export default function ProjectViewerPage() {
                                                 textShadow: '0 1px 1px rgba(0,0,0,0.5)',
                                               }}
                                             >
-                                              {slot.role}
+                                              {`${slot.role} (${slot.start}~${slot.end})`}
                                             </div>
                                           </div>
                                         );
@@ -686,7 +869,7 @@ export default function ProjectViewerPage() {
                   </div>
                 </div>
               ) : (
-                <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
+                <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '32px', textAlign: 'center', color: UI_THEME.textMuted }}>
                   <HelpCircle size={32} style={{ opacity: 0.2, marginBottom: '8px' }} />
                   <div>No Bank Allocation data available for this operation.</div>
                 </div>
@@ -694,80 +877,99 @@ export default function ProjectViewerPage() {
 
               {/* Tensor layouts table */}
               {stageData.tensor_layouts && (
-                <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #1e293b', paddingBottom: '12px', marginBottom: '16px' }}>
-                    <Database size={16} style={{ color: '#10b981' }} />
-                    <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>Physical Tensor Layout Address Mapping</h4>
+                <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '20px' }}>
+                  <div
+                    onClick={() => setIsTensorLayoutsCollapsed(!isTensorLayoutsCollapsed)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      borderBottom: isTensorLayoutsCollapsed ? 'none' : '1px solid ' + UI_THEME.cardBorder,
+                      paddingBottom: '12px',
+                      marginBottom: isTensorLayoutsCollapsed ? '0' : '16px',
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Database size={16} style={{ color: '#10b981' }} />
+                      <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>Physical Tensor Layout Address Mapping</h4>
+                    </div>
+                    <span style={{ fontSize: '12px', color: UI_THEME.textMuted, marginLeft: 'auto' }}>
+                      {isTensorLayoutsCollapsed ? '▶ Expand' : '▼ Collapse'}
+                    </span>
                   </div>
                   
-                  <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', color: '#cbd5e1' }}>
-                      <thead>
-                        <tr style={{ borderBottom: '1px solid #233150', color: '#94a3b8', fontWeight: '600' }}>
-                          <th style={{ padding: '8px 12px' }}>Tensor ID</th>
-                          <th style={{ padding: '8px 12px' }}>Sub Shapes</th>
-                          <th style={{ padding: '8px 12px' }}>Physical Address</th>
-                          <th style={{ padding: '8px 12px' }}>Size (Bytes)</th>
-                          <th style={{ padding: '8px 12px' }}>Indices</th>
-                          <th style={{ padding: '8px 12px' }}>Head Split</th>
-                          <th style={{ padding: '8px 12px' }}>Spatial Axes</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Object.entries(stageData.tensor_layouts).map(([tId, tData]: [string, any]) => (
-                          <tr key={tId} style={{ borderBottom: '1px solid #111a2e', background: '#080c14' }} onMouseOver={(e) => e.currentTarget.style.background = '#0e172a'} onMouseOut={(e) => e.currentTarget.style.background = '#080c14'}>
-                            <td style={{ padding: '10px 12px', fontWeight: '700', color: '#38bdf8' }}>
-                              Tensor #{tId}
-                            </td>
-                            <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                              {tData.sub_shapes?.map((s: number[]) => `[${s.join('×')}]`).join(', ') || '[]'}
-                            </td>
-                            <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#fbbf24', fontWeight: '600' }}>
-                              {tData.sub_pa?.map((pa: number) => `0x${pa.toString(16).toUpperCase()} (${pa})`).join(', ') || 'N/A'}
-                            </td>
-                            <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                              {tData.sub_sizes?.map((sz: number) => sz.toLocaleString()).join(', ') || '0'}
-                            </td>
-                            <td style={{ padding: '10px 12px', color: '#94a3b8' }}>
-                              {tData.sub_tensor_indices?.join(', ') || '0'}
-                            </td>
-                            <td style={{ padding: '10px 12px' }}>
-                              <span style={{
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                background: tData.head_split ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                                color: tData.head_split ? '#f87171' : '#34d399',
-                                fontSize: '10px',
-                                fontWeight: '600'
-                              }}>
-                                {tData.head_split ? 'Split' : 'No'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '10px 12px', color: '#94a3b8' }}>
-                              {tData.spatial_axes?.join(', ') || 'None'}
-                            </td>
+                  {!isTensorLayoutsCollapsed && (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', color: UI_THEME.textLight }}>
+                        <thead>
+                          <tr style={{ borderBottom: '1px solid #233150', color: UI_THEME.textMuted, fontWeight: '600' }}>
+                            <th style={{ padding: '8px 12px' }}>Tensor ID</th>
+                            <th style={{ padding: '8px 12px' }}>Sub Shapes</th>
+                            <th style={{ padding: '8px 12px' }}>Physical Address</th>
+                            <th style={{ padding: '8px 12px' }}>Size (Bytes)</th>
+                            <th style={{ padding: '8px 12px' }}>Indices</th>
+                            <th style={{ padding: '8px 12px' }}>Head Split</th>
+                            <th style={{ padding: '8px 12px' }}>Spatial Axes</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {Object.entries(stageData.tensor_layouts).map(([tId, tData]: [string, any]) => (
+                            <tr key={tId} style={{ borderBottom: '1px solid ' + UI_THEME.tableRowBorder, background: UI_THEME.background }} onMouseOver={(e) => e.currentTarget.style.background = UI_THEME.tableRowHoverBg} onMouseOut={(e) => e.currentTarget.style.background = UI_THEME.background}>
+                              <td style={{ padding: '10px 12px', fontWeight: '700', color: UI_THEME.accentCyan }}>
+                                Tensor #{tId}
+                              </td>
+                              <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                                {tData.sub_shapes?.map((s: number[]) => `[${s.join('×')}]`).join(', ') || '[]'}
+                              </td>
+                              <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: UI_THEME.accentAmber, fontWeight: '600' }}>
+                                {tData.sub_pa?.map((pa: number) => `0x${pa.toString(16).toUpperCase()} (${pa})`).join(', ') || 'N/A'}
+                              </td>
+                              <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                                {tData.sub_sizes?.map((sz: number) => sz.toLocaleString()).join(', ') || '0'}
+                              </td>
+                              <td style={{ padding: '10px 12px', color: UI_THEME.textMuted }}>
+                                {tData.sub_tensor_indices?.join(', ') || '0'}
+                              </td>
+                              <td style={{ padding: '10px 12px' }}>
+                                <span style={{
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  background: tData.head_split ? `rgba(${parseInt(UI_THEME.accentRose.slice(1,3),16)}, ${parseInt(UI_THEME.accentRose.slice(3,5),16)}, ${parseInt(UI_THEME.accentRose.slice(5,7),16)}, 0.1)` : `rgba(${parseInt(UI_THEME.accentEmerald.slice(1,3),16)}, ${parseInt(UI_THEME.accentEmerald.slice(3,5),16)}, ${parseInt(UI_THEME.accentEmerald.slice(5,7),16)}, 0.1)`,
+                                  color: tData.head_split ? UI_THEME.accentRose : '#34d399',
+                                  fontSize: '10px',
+                                  fontWeight: '600'
+                                }}>
+                                  {tData.head_split ? 'Split' : 'No'}
+                                </span>
+                              </td>
+                              <td style={{ padding: '10px 12px', color: UI_THEME.textMuted }}>
+                                {tData.spatial_axes?.join(', ') || 'None'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* MMU activation conditions */}
               {stageData.layer_mmu_infos?.[selectedOp] && (
-                <div style={{ background: '#0d1321', border: '1px solid #1e293b', borderRadius: '10px', padding: '20px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #1e293b', paddingBottom: '12px', marginBottom: '16px' }}>
-                    <Sliders size={16} style={{ color: '#fbbf24' }} />
+                <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '12px', marginBottom: '16px' }}>
+                    <Sliders size={16} style={{ color: UI_THEME.accentAmber }} />
                     <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>Layer MMU Activation Settings (Op {selectedOp})</h4>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
                     {Object.entries(stageData.layer_mmu_infos[selectedOp]).map(([portName, items]: [string, any]) => (
-                      <div key={portName} style={{ background: '#080c14', border: '1px solid #1e293b', borderRadius: '8px', padding: '12px 16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid #111a2e', paddingBottom: '6px' }}>
-                          <span style={{ fontSize: '12px', fontWeight: '700', fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>{portName}</span>
-                          <span style={{ fontSize: '10px', background: '#1e293b', color: '#94a3b8', borderRadius: '4px', padding: '1px 6px' }}>
+                      <div key={portName} style={{ background: UI_THEME.background, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', padding: '12px 16px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid ' + UI_THEME.tableRowBorder, paddingBottom: '6px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '700', fontFamily: 'var(--font-mono)', color: UI_THEME.accentCyan }}>{portName}</span>
+                          <span style={{ fontSize: '10px', background: '#1e293b', color: UI_THEME.textMuted, borderRadius: '4px', padding: '1px 6px' }}>
                             {items.length} condition{items.length > 1 ? 's' : ''}
                           </span>
                         </div>
@@ -775,28 +977,28 @@ export default function ProjectViewerPage() {
                         {items.map((item: any, idx: number) => (
                           <div key={idx} style={{ fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: '#94a3b8' }}>Data Type:</span>
-                              <span style={{ fontWeight: '600', color: '#cbd5e1' }}>{item.data_type}</span>
+                              <span style={{ color: UI_THEME.textMuted }}>Data Type:</span>
+                              <span style={{ fontWeight: '600', color: UI_THEME.textLight }}>{item.data_type}</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: '#94a3b8' }}>Bank Indices:</span>
+                              <span style={{ color: UI_THEME.textMuted }}>Bank Indices:</span>
                               <span style={{ color: '#10b981', fontWeight: '600' }}>[{item.bank_indices?.join(', ')}]</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: '#94a3b8' }}>Lifetime (Sema):</span>
-                              <span style={{ color: '#fbbf24', fontWeight: '700' }}>{item.lifetime?.join(' → ')}</span>
+                              <span style={{ color: UI_THEME.textMuted }}>Lifetime (Sema):</span>
+                              <span style={{ color: UI_THEME.accentAmber, fontWeight: '700' }}>{item.lifetime?.join(' → ')}</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <span style={{ color: '#94a3b8' }}>Virtual Address:</span>
+                              <span style={{ color: UI_THEME.textMuted }}>Virtual Address:</span>
                               <span>start: {item.va_start}, range: {item.va_range?.join('→') || 'N/A'} (size: {item.va_size})</span>
                             </div>
                             
                             {item.subblocks?.length > 0 && (
                               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
-                                <span style={{ color: '#94a3b8' }}>Subblocks:</span>
+                                <span style={{ color: UI_THEME.textMuted }}>Subblocks:</span>
                                 <span>
                                   {item.subblocks.map((sb: string) => (
-                                    <span key={sb} style={{ fontSize: '9px', background: '#1e293b', color: '#cbd5e1', padding: '1px 4px', borderRadius: '3px', marginLeft: '4px' }}>{sb}</span>
+                                    <span key={sb} style={{ fontSize: '9px', background: '#1e293b', color: UI_THEME.textLight, padding: '1px 4px', borderRadius: '3px', marginLeft: '4px' }}>{sb}</span>
                                   ))}
                                 </span>
                               </div>
@@ -804,7 +1006,7 @@ export default function ProjectViewerPage() {
 
                             {item.next_subblocks?.length > 0 && (
                               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: '#94a3b8' }}>Next Subblocks:</span>
+                                <span style={{ color: UI_THEME.textMuted }}>Next Subblocks:</span>
                                 <span>
                                   {item.next_subblocks.map((sb: string) => (
                                     <span key={sb} style={{ fontSize: '9px', background: '#221639', color: '#db2777', padding: '1px 4px', borderRadius: '3px', marginLeft: '4px' }}>{sb}</span>
@@ -823,33 +1025,447 @@ export default function ProjectViewerPage() {
             </div>
           )}
 
-          {/* Stage 3 Panel: Command Plans Tree View */}
-          {activeStage === 'stage3' && stageData && (
-            <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #1e293b', paddingBottom: '12px' }}>
-                <FileJson size={16} style={{ color: '#a855f7' }} />
-                <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>Command Execution Plans JSON Tree</h4>
-              </div>
+          {/* Stage 3 Panel: Command Visualization Dashboard */}
+          {activeStage === 'stage3' && stageData && (() => {
+            const layerPlans = stageData.layer_command_plans || [];
+            const activePlan = layerPlans[selectedLayerIdx];
 
-              <div
-                className="json-viewer-wrap"
-                style={{
-                  background: '#080c14',
-                  border: '1px solid #1e293b',
-                  borderRadius: '10px',
-                  padding: '20px',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '13px'
-                }}
-              >
-                <JsonView
-                  data={stageData}
-                  shouldExpandNode={allExpanded}
-                  style={defaultStyles}
-                />
+            return (
+              <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                
+                {/* Header and Stats */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '12px', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <FileJson size={16} style={{ color: '#a855f7' }} />
+                    <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>Command Execution Plans Dashboard</h4>
+                  </div>
+                  {activePlan && (
+                    <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: UI_THEME.textMuted }}>
+                      <span>DMA Cmds: <strong style={{ color: UI_THEME.accentCyan }}>{activePlan.dma_cmds?.length || 0}</strong></span>
+                      <span>Compute Cmds: <strong style={{ color: '#c084fc' }}>{activePlan.sub_cmds?.length || 0}</strong></span>
+                      <span>Steps: <strong style={{ color: UI_THEME.accentAmber }}>{activePlan.steps?.length || 0}</strong></span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Layer selector dropdown */}
+                {layerPlans.length > 0 ? (
+                  <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', padding: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <label htmlFor="layer-select" style={{ fontSize: '12px', fontWeight: '700', color: UI_THEME.textMuted }}>
+                      Select Compiler Layer:
+                    </label>
+                    <select
+                      id="layer-select"
+                      value={selectedLayerIdx}
+                      onChange={(e) => setSelectedLayerIdx(parseInt(e.target.value))}
+                      style={{
+                        padding: '6px 12px',
+                        background: UI_THEME.controlBg,
+                        border: '1px solid ' + UI_THEME.controlBorder,
+                        borderRadius: '6px',
+                        color: UI_THEME.controlText,
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        outline: 'none',
+                        cursor: 'pointer',
+                        minWidth: '200px'
+                      }}
+                    >
+                      {layerPlans.map((plan: any, idx: number) => (
+                        <option key={idx} value={idx}>
+                          Layer #{plan.layer_idx ?? idx} (DMA: {plan.dma_cmds?.length || 0}, Compute: {plan.sub_cmds?.length || 0})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div style={{ padding: '20px', textAlign: 'center', color: UI_THEME.textMuted }}>
+                    No Layer Command Plans available.
+                  </div>
+                )}
+
+                {activePlan ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {/* Tabs inside selected Layer */}
+                    <div style={{ display: 'flex', borderBottom: '1px solid ' + UI_THEME.cardBorder, gap: '16px', paddingBottom: '2px' }}>
+                      {[
+                        { id: 'flow', label: '📊 Overview & Flow' },
+                        { id: 'dma', label: '🔌 DMA Commands' },
+                        { id: 'compute', label: '⚙ Compute Commands' },
+                        { id: 'raw', label: '📄 Raw JSON' }
+                      ].map((t) => {
+                        const isActive = stage3Tab === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            onClick={() => setStage3Tab(t.id as any)}
+                            style={{
+                              padding: '8px 4px',
+                              background: 'transparent',
+                              border: 'none',
+                              borderBottom: isActive ? '2px solid ' + UI_THEME.accentCyan : '2px solid transparent',
+                              color: isActive ? UI_THEME.accentCyan : UI_THEME.textMuted,
+                              fontSize: '12px',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s'
+                            }}
+                          >
+                            {t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Tab contents */}
+                    {stage3Tab === 'flow' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {activePlan.steps && activePlan.steps.length > 0 ? (
+                          activePlan.steps.map((step: any) => {
+                            const isDma = step.kind === 'dma';
+                            let summaryText = '';
+                            let detailBadge = '';
+
+                            if (isDma) {
+                              const dmaCmd = activePlan.dma_cmds?.[step.cmd_index];
+                              if (dmaCmd) {
+                                summaryText = dmaCmd.cmd_code_comment || dmaCmd.cmd_code || 'DMA Command';
+                                detailBadge = dmaCmd.role || `DMA #${step.cmd_index}`;
+                              } else {
+                                summaryText = `DMA Command index ${step.cmd_index}`;
+                                detailBadge = 'DMA';
+                              }
+                            } else {
+                              const subCmd = activePlan.sub_cmds?.[step.cmd_index];
+                              if (subCmd) {
+                                const activeUnit = Object.entries(subCmd).find(
+                                  ([k, v]) => k !== 'step_id' && k !== 'kind' && k !== 'cmd_index' && k !== '_comment1' && v !== null && (!Array.isArray(v) || v.length > 0)
+                                );
+                                if (activeUnit) {
+                                  const [unitName, unitObj]: [string, any] = activeUnit;
+                                  const opType = unitObj.payload?.op?.op_type || unitObj.comment || '';
+                                  summaryText = unitObj.cmd_code || `${unitName} Command`;
+                                  detailBadge = `${unitName} ${opType ? `(${opType})` : ''}`;
+                                } else {
+                                  summaryText = 'Compute Block Command';
+                                  detailBadge = 'Compute';
+                                }
+                              } else {
+                                summaryText = `Compute Command index ${step.cmd_index}`;
+                                detailBadge = 'Compute';
+                              }
+                            }
+
+                            return (
+                              <div
+                                key={step.step_id}
+                                style={{
+                                  background: UI_THEME.cardBg,
+                                  border: '1px solid ' + UI_THEME.cardBorder,
+                                  borderRadius: '8px',
+                                  padding: '12px 16px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px'
+                                }}
+                              >
+                                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', justifyContent: 'space-between' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span
+                                      style={{
+                                        fontSize: '10px',
+                                        fontWeight: '700',
+                                        background: isDma ? 'rgba(56, 189, 248, 0.15)' : 'rgba(168, 85, 247, 0.15)',
+                                        color: isDma ? UI_THEME.accentCyan : '#c084fc',
+                                        padding: '2px 8px',
+                                        borderRadius: '4px',
+                                        fontFamily: 'var(--font-mono)'
+                                      }}
+                                    >
+                                      STEP #{step.step_id}
+                                    </span>
+                                    <span style={{ fontSize: '12px', fontWeight: '700', color: UI_THEME.textMain }}>
+                                      {isDma ? 'DMA Transfer' : 'Compute Execution'}
+                                    </span>
+                                    <span
+                                      style={{
+                                        fontSize: '10px',
+                                        background: 'rgba(255,255,255,0.04)',
+                                        color: UI_THEME.textMuted,
+                                        padding: '1px 6px',
+                                        borderRadius: '3px',
+                                        fontFamily: 'var(--font-mono)'
+                                      }}
+                                    >
+                                      {detailBadge}
+                                    </span>
+                                  </div>
+
+                                  {step.depends_on && step.depends_on.length > 0 && (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                      <span style={{ fontSize: '10px', color: UI_THEME.textMuted }}>Depends on:</span>
+                                      {step.depends_on.map((depId: number) => (
+                                        <span
+                                          key={depId}
+                                          style={{
+                                            fontSize: '9px',
+                                            fontWeight: '600',
+                                            background: 'rgba(248, 113, 113, 0.1)',
+                                            color: '#f87171',
+                                            border: '1px solid rgba(248, 113, 113, 0.2)',
+                                            padding: '1px 4px',
+                                            borderRadius: '3px'
+                                          }}
+                                        >
+                                          Step #{depId}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div
+                                  style={{
+                                    background: 'rgba(0,0,0,0.15)',
+                                    border: '1px solid rgba(255,255,255,0.02)',
+                                    borderRadius: '4px',
+                                    padding: '8px 12px',
+                                    fontFamily: 'var(--font-mono)',
+                                    fontSize: '11px',
+                                    color: UI_THEME.textLight,
+                                    wordBreak: 'break-all'
+                                  }}
+                                >
+                                  {summaryText}
+                                </div>
+
+                                {((step.wait_events && step.wait_events.length > 0) || (step.signal_events && step.signal_events.length > 0)) && (
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '10px', marginTop: '2px' }}>
+                                    {step.wait_events && step.wait_events.length > 0 && (
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <span style={{ color: UI_THEME.textMuted }}>Wait Events:</span>
+                                        <span style={{ color: UI_THEME.accentAmber, fontWeight: '700' }}>[{step.wait_events.join(', ')}]</span>
+                                      </div>
+                                    )}
+                                    {step.signal_events && step.signal_events.length > 0 && (
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <span style={{ color: UI_THEME.textMuted }}>Signal Events:</span>
+                                        <span style={{ color: UI_THEME.accentEmerald, fontWeight: '700' }}>[{step.signal_events.join(', ')}]</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted, background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
+                            No execution steps defined in this layer.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {stage3Tab === 'dma' && (
+                      <div style={{ overflowX: 'auto', background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
+                        {activePlan.dma_cmds && activePlan.dma_cmds.length > 0 ? (
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', color: UI_THEME.textLight }}>
+                            <thead>
+                              <tr style={{ borderBottom: '1px solid #233150', color: UI_THEME.textMuted, fontWeight: '600', background: 'rgba(0,0,0,0.2)' }}>
+                                <th style={{ padding: '10px 12px', width: '60px' }}>Slot</th>
+                                <th style={{ padding: '10px 12px', width: '60px' }}>Bank</th>
+                                <th style={{ padding: '10px 12px', width: '120px' }}>Role</th>
+                                <th style={{ padding: '10px 12px' }}>Command Code</th>
+                                <th style={{ padding: '10px 12px' }}>Comment</th>
+                                <th style={{ padding: '10px 12px', width: '100px' }}>Sema ID</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {activePlan.dma_cmds.map((cmd: any, idx: number) => (
+                                <tr
+                                  key={idx}
+                                  style={{ borderBottom: '1px solid ' + UI_THEME.tableRowBorder }}
+                                  onMouseOver={(e) => e.currentTarget.style.background = UI_THEME.tableRowHoverBg}
+                                  onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                >
+                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontWeight: '600' }}>
+                                    #{cmd.bankslot_id ?? idx}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', color: UI_THEME.textMuted, fontWeight: '600' }}>
+                                    #{cmd.bank_idx}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', fontWeight: '700', color: getRoleColor(cmd.role || '') }}>
+                                    {cmd.role}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: UI_THEME.accentCyan, wordBreak: 'break-all' }}>
+                                    {cmd.cmd_code}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', color: UI_THEME.textMuted, fontSize: '11px', fontStyle: 'italic' }}>
+                                    {cmd.cmd_code_comment || 'N/A'}
+                                  </td>
+                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.accentAmber, fontWeight: '700' }}>
+                                    {cmd.cmd_sema_id ?? 'N/A'} {cmd.cmd_sema_bit ? `(${cmd.cmd_sema_bit})` : ''}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        ) : (
+                          <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted }}>
+                            No DMA commands in this layer.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {stage3Tab === 'compute' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        {activePlan.sub_cmds && activePlan.sub_cmds.length > 0 ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {activePlan.sub_cmds.map((sub: any, idx: number) => {
+                              const units = Object.entries(sub).filter(
+                                ([k, v]) => k !== 'step_id' && k !== 'kind' && k !== 'cmd_index' && k !== '_comment1' && v !== null && (!Array.isArray(v) || v.length > 0)
+                              );
+
+                              if (units.length === 0) return null;
+
+                              return (
+                                <div
+                                  key={idx}
+                                  style={{
+                                    background: UI_THEME.cardBg,
+                                    border: '1px solid ' + UI_THEME.cardBorder,
+                                    borderRadius: '8px',
+                                    padding: '16px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '12px'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '8px' }}>
+                                    <span style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>SUB CMD INDEX #{idx}</span>
+                                  </div>
+
+                                  {units.map(([unitName, unitData]: [string, any]) => {
+                                    const items = Array.isArray(unitData) ? unitData : [unitData];
+                                    return items.map((unit: any, subIdx: number) => {
+                                      const op = unit.payload?.op;
+                                      return (
+                                        <div
+                                          key={`${unitName}-${subIdx}`}
+                                          style={{
+                                            background: 'rgba(255,255,255,0.01)',
+                                            border: '1px solid rgba(255,255,255,0.03)',
+                                            borderRadius: '6px',
+                                            padding: '12px',
+                                            marginBottom: '8px'
+                                          }}
+                                        >
+                                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                                            <span
+                                              style={{
+                                                fontSize: '10px',
+                                                fontWeight: '850',
+                                                background: 'rgba(168, 85, 247, 0.15)',
+                                                color: '#c084fc',
+                                                padding: '2px 6px',
+                                                borderRadius: '3px',
+                                                textTransform: 'uppercase'
+                                              }}
+                                            >
+                                              {unitName}
+                                            </span>
+                                            {unit.comment && (
+                                              <span style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>
+                                                ({unit.comment})
+                                              </span>
+                                            )}
+                                            {op?.op_type && (
+                                              <span style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.accentCyan }}>
+                                                Type: {op.op_type}
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          {unit.cmd_code && (
+                                            <div style={{ marginBottom: '10px' }}>
+                                              <span style={{ fontSize: '10px', color: UI_THEME.textMuted, display: 'block', marginBottom: '4px' }}>Command Code:</span>
+                                              <code style={{ fontSize: '11px', color: UI_THEME.accentAmber, fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>
+                                                {unit.cmd_code}
+                                              </code>
+                                            </div>
+                                          )}
+
+                                          {op && (
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', background: 'rgba(0,0,0,0.15)', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.02)', color: UI_THEME.textLight }}>
+                                              {op.fused_activation_type && (
+                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
+                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Activation:</strong> {op.fused_activation_type}
+                                                </div>
+                                              )}
+                                              {op.ofm_order && (
+                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
+                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>OFM Order:</strong> {op.ofm_order}
+                                                </div>
+                                              )}
+                                              {op.kernel && (
+                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
+                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Kernel:</strong> {op.kernel.kx}x{op.kernel.ky} (stride: {op.kernel.stride_x}x{op.kernel.stride_y}, pad: t{op.kernel.tpad}/b{op.kernel.bpad}/l{op.kernel.lpad}/r{op.kernel.rpad})
+                                                </div>
+                                              )}
+                                              {op.sema_enable !== undefined && (
+                                                <div>
+                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Sema:</strong> {op.sema_enable ? `Enabled (sel: ${op.sema_sel}, dnum: ${op.sema_dnum})` : 'Disabled'}
+                                                </div>
+                                              )}
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    });
+                                  })}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted, background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
+                            No computation sub-commands in this layer.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {stage3Tab === 'raw' && (
+                      <div
+                        className="json-viewer-wrap"
+                        style={{
+                          background: UI_THEME.background,
+                          border: '1px solid ' + UI_THEME.cardBorder,
+                          borderRadius: '10px',
+                          padding: '20px',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '13px'
+                        }}
+                      >
+                        <JsonView
+                          data={stageData}
+                          shouldExpandNode={allExpanded}
+                          style={defaultStyles}
+                        />
+                      </div>
+                    )}
+
+                  </div>
+                ) : (
+                  <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted, background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
+                    Select a layer to view details.
+                  </div>
+                )}
+
               </div>
-            </div>
-          )}
+            );
+          })()}
 
         </div>
       )}

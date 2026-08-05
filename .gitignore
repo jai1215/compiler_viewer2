@@ -69,6 +69,7 @@ samples/executorch/graph.json
 # Scratch / temp files from tools
 *.tmp
 *.temp
+compiler_output
 
 access.log
 backend/logs/access.log

@@ -47,14 +47,8 @@ async def access_logging_middleware(request: Request, call_next):
 # CORS: allow Vite dev server (port 8800) and any frontend origin
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8800",
-        "http://127.0.0.1:8800",
-        "http://localhost:5173",
-        "http://localhost:4173",
-        "http://localhost:3000",
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
