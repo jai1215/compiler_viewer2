@@ -44,4 +44,12 @@ export const api = {
   getStageData(path: string, stage: string): Promise<any> {
     return request(`/project/stage-data?path=${encodeURIComponent(path)}&stage=${stage}`);
   },
+
+  getCodeTree(path: string): Promise<{ ds: any[]; ss: any[] }> {
+    return request(`/project/code-tree?path=${encodeURIComponent(path)}`);
+  },
+
+  getCodeContent(path: string, relPath: string): Promise<{ rel_path: string; name: string; content: string }> {
+    return request(`/project/code-content?path=${encodeURIComponent(path)}&rel_path=${encodeURIComponent(relPath)}`);
+  },
 };

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useProjectStore } from '../../stores/projectStore';
 import { useGraphStore } from '../../stores/graphStore';
 import { api } from '../../api/client';
@@ -17,17 +18,21 @@ import {
   HelpCircle,
   FileJson,
   Sun,
-  Moon
+  Moon,
+  Code2
 } from 'lucide-react';
 
 import { getRoleColor, VIEWER_CONFIG, UI_THEME_DARK, UI_THEME_LIGHT } from '../../config';
 import { useThemeStore } from '../../stores/themeStore';
 
 export default function ProjectViewerPage() {
+  const navigate = useNavigate();
   const project = useProjectStore((s) => s.project);
   const stages = useProjectStore((s) => s.stages);
   const activeStage = useProjectStore((s) => s.activeStage);
   const setActiveStage = useProjectStore((s) => s.setActiveStage);
+  const activeLayer = useProjectStore((s) => s.activeLayer);
+  const setActiveLayer = useProjectStore((s) => s.setActiveLayer);
   const setGraphData = useGraphStore((s) => s.setGraphData);
 
   const theme = useThemeStore((s) => s.theme);
@@ -50,6 +55,45 @@ export default function ProjectViewerPage() {
   // Stage 3 States
   const [selectedLayerIdx, setSelectedLayerIdx] = useState<number>(0);
   const [stage3Tab, setStage3Tab] = useState<'flow' | 'dma' | 'compute' | 'raw'>('flow');
+
+  // Sync selectedLayerIdx with activeLayer (Stage 3)
+  useEffect(() => {
+    if (activeStage === 'stage3' && stageData?.layer_command_plans) {
+      const idx = stageData.layer_command_plans.findIndex(
+        (plan: any) => (plan.layer_idx ?? -1) === activeLayer
+      );
+      if (idx !== -1 && selectedLayerIdx !== idx) {
+        setSelectedLayerIdx(idx);
+      }
+    }
+  }, [activeLayer, activeStage, stageData, selectedLayerIdx]);
+
+  // Sync selectedOp with activeLayer (Stage 2)
+  useEffect(() => {
+    if (activeStage === 'stage2' && stageData?.layer_schedule_plans) {
+      const keys = Object.keys(stageData.layer_schedule_plans);
+      const target = String(activeLayer);
+      if (keys.includes(target) && selectedOp !== target) {
+        setSelectedOp(target);
+      }
+    }
+  }, [activeLayer, activeStage, stageData, selectedOp]);
+
+  const handleOpChange = (op: string) => {
+    setSelectedOp(op);
+    const num = parseInt(op, 10);
+    if (!isNaN(num)) setActiveLayer(num);
+  };
+
+  const handleLayerIdxChange = (idx: number) => {
+    setSelectedLayerIdx(idx);
+    if (stageData?.layer_command_plans) {
+      const plan = stageData.layer_command_plans[idx];
+      if (plan && typeof plan.layer_idx === 'number') {
+        setActiveLayer(plan.layer_idx);
+      }
+    }
+  };
 
   // Helper mapping function for blocks
   const getBlockForRole = (role: string): string | null => {
@@ -129,18 +173,37 @@ export default function ProjectViewerPage() {
           // Scheduling / Command stages: set in local state
           setStageData(data);
           
-          // For Stage 2, default to "7" if it exists in the schedule plans, otherwise the first key
+          // Try to pre-select activeLayer if available
           if (activeStage === 'stage2' && data.layer_schedule_plans) {
             const keys = Object.keys(data.layer_schedule_plans);
-            if (keys.includes('7')) {
+            const target = String(activeLayer);
+            if (keys.includes(target)) {
+              setSelectedOp(target);
+            } else if (keys.includes('7')) {
               setSelectedOp('7');
+              setActiveLayer(7);
             } else if (keys.length > 0) {
               setSelectedOp(keys[0]);
+              const num = parseInt(keys[0], 10);
+              if (!isNaN(num)) setActiveLayer(num);
             }
           }
 
           if (activeStage === 'stage3') {
-            setSelectedLayerIdx(0);
+            const idx = data.layer_command_plans?.findIndex(
+              (plan: any) => (plan.layer_idx ?? -1) === activeLayer
+            );
+            if (idx !== undefined && idx !== -1) {
+              setSelectedLayerIdx(idx);
+            } else {
+              setSelectedLayerIdx(0);
+              if (data.layer_command_plans?.length > 0) {
+                const first = data.layer_command_plans[0];
+                if (first && typeof first.layer_idx === 'number') {
+                  setActiveLayer(first.layer_idx);
+                }
+              }
+            }
             setStage3Tab('flow');
           }
         }
@@ -482,7 +545,7 @@ export default function ProjectViewerPage() {
                   <select
                     id="op-select"
                     value={selectedOp}
-                    onChange={(e) => setSelectedOp(e.target.value)}
+                    onChange={(e) => handleOpChange(e.target.value)}
                     style={{
                       width: '100%',
                       padding: '8px 12px',
@@ -502,6 +565,36 @@ export default function ProjectViewerPage() {
                       </option>
                     ))}
                   </select>
+
+                  <button
+                    onClick={() => navigate('/code')}
+                    style={{
+                      width: '100%',
+                      marginTop: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '8px 12px',
+                      background: 'rgba(56, 189, 248, 0.1)',
+                      border: '1px solid ' + UI_THEME.accentCyan,
+                      borderRadius: '6px',
+                      color: UI_THEME.accentCyan,
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      transition: 'all var(--transition)',
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.background = 'rgba(56, 189, 248, 0.18)';
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
+                    }}
+                  >
+                    <Code2 size={13} />
+                    Inspect C++ Kernel Code
+                  </button>
 
                   <div style={{ marginTop: '16px', borderTop: '1px solid ' + UI_THEME.cardBorder, paddingTop: '16px', fontSize: '11px', color: UI_THEME.textMuted, lineHeight: '1.6' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
@@ -1050,33 +1143,62 @@ export default function ProjectViewerPage() {
 
                 {/* Layer selector dropdown */}
                 {layerPlans.length > 0 ? (
-                  <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', padding: '12px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <label htmlFor="layer-select" style={{ fontSize: '12px', fontWeight: '700', color: UI_THEME.textMuted }}>
-                      Select Compiler Layer:
-                    </label>
-                    <select
-                      id="layer-select"
-                      value={selectedLayerIdx}
-                      onChange={(e) => setSelectedLayerIdx(parseInt(e.target.value))}
+                  <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', padding: '12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <label htmlFor="layer-select" style={{ fontSize: '12px', fontWeight: '700', color: UI_THEME.textMuted }}>
+                        Select Compiler Layer:
+                      </label>
+                      <select
+                        id="layer-select"
+                        value={selectedLayerIdx}
+                        onChange={(e) => handleLayerIdxChange(parseInt(e.target.value))}
+                        style={{
+                          padding: '6px 12px',
+                          background: UI_THEME.controlBg,
+                          border: '1px solid ' + UI_THEME.controlBorder,
+                          borderRadius: '6px',
+                          color: UI_THEME.controlText,
+                          fontSize: '13px',
+                          fontWeight: '600',
+                          outline: 'none',
+                          cursor: 'pointer',
+                          minWidth: '200px'
+                        }}
+                      >
+                        {layerPlans.map((plan: any, idx: number) => (
+                          <option key={idx} value={idx}>
+                            Layer #{plan.layer_idx ?? idx} (DMA: {plan.dma_cmds?.length || 0}, Compute: {plan.sub_cmds?.length || 0})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <button
+                      onClick={() => navigate('/code')}
                       style={{
-                        padding: '6px 12px',
-                        background: UI_THEME.controlBg,
-                        border: '1px solid ' + UI_THEME.controlBorder,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 16px',
+                        background: 'rgba(56, 189, 248, 0.1)',
+                        border: '1px solid ' + UI_THEME.accentCyan,
                         borderRadius: '6px',
-                        color: UI_THEME.controlText,
-                        fontSize: '13px',
+                        color: UI_THEME.accentCyan,
+                        fontSize: '12px',
                         fontWeight: '600',
-                        outline: 'none',
                         cursor: 'pointer',
-                        minWidth: '200px'
+                        transition: 'all var(--transition)',
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.background = 'rgba(56, 189, 248, 0.18)';
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
                       }}
                     >
-                      {layerPlans.map((plan: any, idx: number) => (
-                        <option key={idx} value={idx}>
-                          Layer #{plan.layer_idx ?? idx} (DMA: {plan.dma_cmds?.length || 0}, Compute: {plan.sub_cmds?.length || 0})
-                        </option>
-                      ))}
-                    </select>
+                      <Code2 size={13} />
+                      Inspect C++ Kernel Code (Layer {activeLayer})
+                    </button>
                   </div>
                 ) : (
                   <div style={{ padding: '20px', textAlign: 'center', color: UI_THEME.textMuted }}>
@@ -1129,7 +1251,8 @@ export default function ProjectViewerPage() {
                             if (isDma) {
                               const dmaCmd = activePlan.dma_cmds?.[step.cmd_index];
                               if (dmaCmd) {
-                                summaryText = dmaCmd.cmd_code_comment || dmaCmd.cmd_code || 'DMA Command';
+                                summaryText = dmaCmd.cmd_code_comment || dmaCmd.cmd_code_txt ||
+                                  (typeof dmaCmd.cmd_code === 'string' ? dmaCmd.cmd_code : 'DMA Command');
                                 detailBadge = dmaCmd.role || `DMA #${step.cmd_index}`;
                               } else {
                                 summaryText = `DMA Command index ${step.cmd_index}`;
@@ -1267,56 +1390,120 @@ export default function ProjectViewerPage() {
                     )}
 
                     {stage3Tab === 'dma' && (
-                      <div style={{ overflowX: 'auto', background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         {activePlan.dma_cmds && activePlan.dma_cmds.length > 0 ? (
-                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', color: UI_THEME.textLight }}>
-                            <thead>
-                              <tr style={{ borderBottom: '1px solid #233150', color: UI_THEME.textMuted, fontWeight: '600', background: 'rgba(0,0,0,0.2)' }}>
-                                <th style={{ padding: '10px 12px', width: '60px' }}>Slot</th>
-                                <th style={{ padding: '10px 12px', width: '60px' }}>Bank</th>
-                                <th style={{ padding: '10px 12px', width: '120px' }}>Role</th>
-                                <th style={{ padding: '10px 12px' }}>Command Code</th>
-                                <th style={{ padding: '10px 12px' }}>Comment</th>
-                                <th style={{ padding: '10px 12px', width: '100px' }}>Sema ID</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {activePlan.dma_cmds.map((cmd: any, idx: number) => (
-                                <tr
-                                  key={idx}
-                                  style={{ borderBottom: '1px solid ' + UI_THEME.tableRowBorder }}
-                                  onMouseOver={(e) => e.currentTarget.style.background = UI_THEME.tableRowHoverBg}
-                                  onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
-                                >
-                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontWeight: '600' }}>
-                                    #{cmd.bankslot_id ?? idx}
-                                  </td>
-                                  <td style={{ padding: '10px 12px', color: UI_THEME.textMuted, fontWeight: '600' }}>
-                                    #{cmd.bank_idx}
-                                  </td>
-                                  <td style={{ padding: '10px 12px', fontWeight: '700', color: getRoleColor(cmd.role || '') }}>
+                          activePlan.dma_cmds.map((cmd: any, idx: number) => {
+                            const codeObj = typeof cmd.cmd_code === 'object' && cmd.cmd_code !== null ? cmd.cmd_code : null;
+                            const codeStr = cmd.cmd_code_txt
+                              ? cmd.cmd_code_txt
+                              : typeof cmd.cmd_code === 'string'
+                                ? cmd.cmd_code
+                                : null;
+                            const roleColor = getRoleColor(cmd.role || '');
+                            return (
+                              <div
+                                key={idx}
+                                style={{
+                                  background: UI_THEME.cardBg,
+                                  border: '1px solid ' + UI_THEME.cardBorder,
+                                  borderRadius: '10px',
+                                  overflow: 'hidden',
+                                }}
+                              >
+                                {/* Card Header */}
+                                <div style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '12px',
+                                  padding: '10px 16px',
+                                  background: 'rgba(0,0,0,0.15)',
+                                  borderBottom: '1px solid ' + UI_THEME.cardBorder,
+                                  flexWrap: 'wrap',
+                                }}>
+                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: UI_THEME.textMuted }}>
+                                    Slot #{cmd.bankslot_id ?? idx}
+                                  </span>
+                                  <span style={{ fontSize: '10px', color: UI_THEME.textMuted }}>
+                                    Bank #{cmd.bank_idx}
+                                  </span>
+                                  <span style={{
+                                    fontSize: '11px', fontWeight: '700',
+                                    color: roleColor,
+                                    background: `${roleColor}22`,
+                                    padding: '2px 8px', borderRadius: '4px',
+                                  }}>
                                     {cmd.role}
-                                  </td>
-                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: '11px', color: UI_THEME.accentCyan, wordBreak: 'break-all' }}>
-                                    {cmd.cmd_code}
-                                  </td>
-                                  <td style={{ padding: '10px 12px', color: UI_THEME.textMuted, fontSize: '11px', fontStyle: 'italic' }}>
-                                    {cmd.cmd_code_comment || 'N/A'}
-                                  </td>
-                                  <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.accentAmber, fontWeight: '700' }}>
-                                    {cmd.cmd_sema_id ?? 'N/A'} {cmd.cmd_sema_bit ? `(${cmd.cmd_sema_bit})` : ''}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                                  </span>
+                                  {cmd.cmd_sema_id != null && (
+                                    <span style={{ marginLeft: 'auto', fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#f59e0b', fontWeight: '600' }}>
+                                      Sema #{cmd.cmd_sema_id} {cmd.cmd_sema_bit ? `bit: ${cmd.cmd_sema_bit}` : ''}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                  {/* Comment */}
+                                  {cmd.cmd_code_comment && (
+                                    <div style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>
+                                      {cmd.cmd_code_comment}
+                                    </div>
+                                  )}
+
+                                  {/* Structured cmd_code fields */}
+                                  {codeObj && (
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '6px' }}>
+                                      {Object.entries(codeObj).map(([field, val]) => (
+                                        <div key={field} style={{
+                                          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                          background: 'rgba(0,0,0,0.15)', borderRadius: '4px',
+                                          padding: '3px 8px', fontSize: '11px',
+                                          border: '1px solid rgba(255,255,255,0.03)',
+                                        }}>
+                                          <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)', marginRight: '8px' }}>
+                                            {field}:
+                                          </span>
+                                          <span style={{ color: UI_THEME.accentCyan, fontFamily: 'var(--font-mono)', fontWeight: '600', wordBreak: 'break-all' }}>
+                                            {typeof val === 'number'
+                                              ? (field.includes('addr') || field.includes('offset') || field.includes('start') || field === 'mmu_sema'
+                                                  ? `0x${(val as number).toString(16).toUpperCase()}`
+                                                  : String(val))
+                                              : String(val)}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  {/* cmd_code_txt C-style text */}
+                                  {codeStr && (
+                                    <pre style={{
+                                      margin: 0, padding: '8px 12px',
+                                      background: 'rgba(0,0,0,0.25)',
+                                      borderRadius: '6px',
+                                      fontFamily: 'var(--font-mono)',
+                                      fontSize: '10.5px',
+                                      color: '#94a3b8',
+                                      overflowX: 'auto',
+                                      whiteSpace: 'pre-wrap',
+                                      wordBreak: 'break-all',
+                                      border: '1px solid rgba(255,255,255,0.04)',
+                                    }}>
+                                      {codeStr}
+                                    </pre>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })
                         ) : (
-                          <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted }}>
+                          <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted, background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
                             No DMA commands in this layer.
                           </div>
                         )}
                       </div>
                     )}
+
+
 
                     {stage3Tab === 'compute' && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

@@ -27,6 +27,7 @@ const MENU: MenuItem[] = [
       { label: 'Open Workspace', path: '/project' },
       { label: 'Stage Viewer', path: '/project/viewer' },
       { label: 'Project Summary', path: '/project/summary' },
+      { label: 'Generated Code', path: '/code' },
       { label: 'Access Logs', path: '/logs' },
     ],
   },

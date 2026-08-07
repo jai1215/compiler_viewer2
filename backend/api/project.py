@@ -111,3 +111,92 @@ async def get_stage_data(path: str, stage: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read stage data: {str(e)}")
 
+
+@router.get("/code-tree")
+async def get_code_tree(path: str):
+    import re
+    p = Path(path)
+    if not p.exists() or not p.is_dir():
+        raise HTTPException(status_code=404, detail="Workspace directory not found")
+
+    def build_tree(dir_path: Path, base_path: Path) -> list:
+        if not dir_path.exists() or not dir_path.is_dir():
+            return []
+
+        def natural_sort_key(item: Path):
+            is_dir_val = 0 if item.is_dir() else 1
+            parts = re.split(r'(\d+)', item.name)
+            parts = [int(x) if x.isdigit() else x.lower() for x in parts]
+            return (is_dir_val, parts)
+
+        try:
+            entries = sorted(dir_path.iterdir(), key=natural_sort_key)
+        except Exception:
+            try:
+                entries = sorted(dir_path.iterdir(), key=lambda x: (not x.is_dir(), x.name))
+            except Exception:
+                return []
+
+        items = []
+        for entry in entries:
+            if entry.name == "__pycache__" or entry.name.startswith("."):
+                continue
+            rel_path = entry.relative_to(base_path).as_posix()
+            if entry.is_dir():
+                children = build_tree(entry, base_path)
+                # Include folders
+                items.append({
+                    "type": "directory",
+                    "name": entry.name,
+                    "rel_path": rel_path,
+                    "children": children
+                })
+            else:
+                if entry.suffix.lower() in (".cpp", ".h", ".hpp", ".c", ".cc"):
+                    items.append({
+                        "type": "file",
+                        "name": entry.name,
+                        "rel_path": rel_path
+                    })
+        return items
+
+    ds_path = p / "ds"
+    ss_path = p / "ss"
+
+    return {
+        "ds": build_tree(ds_path, p),
+        "ss": build_tree(ss_path, p)
+    }
+
+
+@router.get("/code-content")
+async def get_code_content(path: str, rel_path: str):
+    p = Path(path)
+    if not p.exists() or not p.is_dir():
+        raise HTTPException(status_code=404, detail="Workspace directory not found")
+
+    file_path = p / rel_path
+    
+    # Security check: prevent directory traversal
+    try:
+        resolved_base = p.resolve()
+        resolved_file = file_path.resolve()
+        if not str(resolved_file).startswith(str(resolved_base)):
+            raise HTTPException(status_code=403, detail="Access denied")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid path")
+
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail=f"File not found: {rel_path}")
+
+    try:
+        content = file_path.read_text(encoding="utf-8", errors="replace")
+        return {
+            "rel_path": rel_path,
+            "name": file_path.name,
+            "content": content
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read file: {str(e)}")
+
+
