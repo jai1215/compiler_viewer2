@@ -51,6 +51,7 @@ export default function ProjectViewerPage() {
   const [zoomY, setZoomY] = useState<number>(VIEWER_CONFIG.gantt.defaultZoomY);
   const [visibleRoles, setVisibleRoles] = useState<Record<string, boolean>>({});
   const [isTensorLayoutsCollapsed, setIsTensorLayoutsCollapsed] = useState(false);
+  const [stage2ViewMode, setStage2ViewMode] = useState<'gantt' | 'matrix'>('gantt');
 
   // Stage 3 States
   const [selectedLayerIdx, setSelectedLayerIdx] = useState<number>(0);
@@ -332,6 +333,47 @@ export default function ProjectViewerPage() {
     });
   }, [stageData]);
 
+  // Matrix view data: role x semaphore, cell = list of bank indices
+  const matrixViewData = useMemo(() => {
+    if (activeStage !== 'stage2' || !stageData?.layer_schedule_plans) return null;
+    const plan = stageData.layer_schedule_plans[selectedOp];
+    if (!plan?.bank_allocation) return null;
+
+    const result: Record<string, {
+      roles: string[];
+      semaphores: number[];
+      // subblockKey -> role -> semaphore -> bank_idx[]
+      subblocks: Record<string, Record<string, Record<number, { bank_idx: number; slot: any }[]>>>;
+    }> = {};
+
+    for (const [modName, rawSlots] of Object.entries(plan.bank_allocation) as [string, any[]][]) {
+      const slots = rawSlots.filter(s => visibleRoles[s.role] !== false);
+      if (slots.length === 0) continue;
+
+      const rolesSet = new Set<string>();
+      const semsSet = new Set<number>();
+      // subblock key grouping: join subblock_idx or use 'default'
+      const subblockMap: Record<string, Record<string, Record<number, { bank_idx: number; slot: any }[]>>> = {};
+
+      slots.forEach(s => {
+        rolesSet.add(s.role);
+        semsSet.add(s.semaphore);
+        const sbKey = s.subblock_idx ? s.subblock_idx.join(',') : 'default';
+        if (!subblockMap[sbKey]) subblockMap[sbKey] = {};
+        if (!subblockMap[sbKey][s.role]) subblockMap[sbKey][s.role] = {};
+        if (!subblockMap[sbKey][s.role][s.semaphore]) subblockMap[sbKey][s.role][s.semaphore] = [];
+        subblockMap[sbKey][s.role][s.semaphore].push({ bank_idx: s.bank_idx, slot: s });
+      });
+
+      result[modName] = {
+        roles: Array.from(rolesSet).sort(),
+        semaphores: Array.from(semsSet).sort((a, b) => a - b),
+        subblocks: subblockMap,
+      };
+    }
+    return Object.keys(result).length > 0 ? result : null;
+  }, [activeStage, stageData, selectedOp, visibleRoles]);
+
   // Render Tooltip for Gantt Chart
   const renderTooltip = () => {
     if (!hoveredSlot) return null;
@@ -359,7 +401,7 @@ export default function ProjectViewerPage() {
           <span style={{ fontWeight: '700', color: getRoleColor(hoveredSlot.role) }}>{hoveredSlot.role}</span>
           <span style={{ background: '#1e293b', color: UI_THEME.textMuted, borderRadius: '4px', padding: '1px 6px', fontSize: '10px' }}>Slot #{hoveredSlot.bankslot_id}</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: '4px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: '4px' }}>
           <span style={{ color: UI_THEME.textMuted }}>Bank Index:</span>
           <span>{hoveredSlot.bank_idx}</span>
           
@@ -395,6 +437,35 @@ export default function ProjectViewerPage() {
               <span style={{ color: UI_THEME.accentAmber }}>
                 {Object.entries(hoveredSlot.va).map(([k, v]) => `${k}:${v}`).join(', ')}
               </span>
+            </>
+          )}
+
+          {/* axis_ranges from data_range */}
+          {hoveredSlot.data_range && (
+            <>
+              <span style={{ color: UI_THEME.textMuted, gridColumn: '1/-1', borderTop: '1px solid #334155', marginTop: '6px', paddingTop: '6px', fontWeight: '700', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Data Range</span>
+              {hoveredSlot.data_range.axis_ranges && Object.keys(hoveredSlot.data_range.axis_ranges).length > 0 && (
+                <>
+                  <span style={{ color: UI_THEME.textMuted }}>Axis Ranges:</span>
+                  <span style={{ color: '#a78bfa', fontWeight: '600' }}>
+                    {Object.entries(hoveredSlot.data_range.axis_ranges).map(([axis, range]: [string, any]) =>
+                      `axis[${axis}]: [${Array.isArray(range) ? range.join(', ') : range}]`
+                    ).join(' | ')}
+                  </span>
+                </>
+              )}
+              {hoveredSlot.data_range.flat_range && (
+                <>
+                  <span style={{ color: UI_THEME.textMuted }}>Flat Range:</span>
+                  <span style={{ color: UI_THEME.accentAmber }}>[{hoveredSlot.data_range.flat_range.join(' ~ ')}]</span>
+                </>
+              )}
+              {hoveredSlot.data_range.bit_length !== undefined && (
+                <>
+                  <span style={{ color: UI_THEME.textMuted }}>Bit Length:</span>
+                  <span>{hoveredSlot.data_range.bit_length}</span>
+                </>
+              )}
             </>
           )}
         </div>
@@ -642,34 +713,58 @@ export default function ProjectViewerPage() {
                 )}
               </div>
 
-              {/* Bank Allocation Gantt Chart */}
-              {bankAllocationTimeline && bankAllocationTimeline[Object.keys(bankAllocationTimeline)[0]] ? (
+              {/* Bank Allocation View */}
+              {(bankAllocationTimeline && bankAllocationTimeline[Object.keys(bankAllocationTimeline)[0]]) || matrixViewData ? (
                 <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '20px', display: 'flex', flexDirection: 'column' }}>
                   
-                  {/* Module header, Zoom Controls & Role legend */}
+                  {/* Module header, View Toggle, Zoom Controls & Role legend */}
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '12px', marginBottom: '16px', gap: '12px' }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <TrendingUp size={16} style={{ color: UI_THEME.accentCyan }} />
                         <h4 style={{ fontSize: '14px', fontWeight: '700', margin: 0 }}>
-                          Bank Allocation Timeline ({Object.keys(bankAllocationTimeline)[0]})
+                          Bank Allocation ({Object.keys(bankAllocationTimeline || matrixViewData || {})[0]})
                         </h4>
                       </div>
-                      
-                      {/* Zoom Controls */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: UI_THEME.controlBg, padding: '4px 8px', borderRadius: '6px', border: '1px solid ' + UI_THEME.controlBorder }}>
-                        <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Width:</span>
-                        <button onClick={() => setZoomX(prev => Math.max(VIEWER_CONFIG.gantt.minZoomX, prev - 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
-                        <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomX}%</span>
-                        <button onClick={() => setZoomX(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomX, prev + 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
-                        
-                        <div style={{ width: '1px', height: '12px', background: '#233150', margin: '0 4px' }} />
 
-                        <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Height:</span>
-                        <button onClick={() => setZoomY(prev => Math.max(VIEWER_CONFIG.gantt.minZoomY, prev - 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
-                        <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomY}px</span>
-                        <button onClick={() => setZoomY(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomY, prev + 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                      {/* View Mode Toggle */}
+                      <div style={{ display: 'flex', background: UI_THEME.controlBg, borderRadius: '6px', border: '1px solid ' + UI_THEME.controlBorder, overflow: 'hidden' }}>
+                        {([['gantt', '📊 Gantt (Bank × Sema)'], ['matrix', '🔲 Matrix (Role × Sema)']] as [string, string][]).map(([mode, label]) => (
+                          <button
+                            key={mode}
+                            onClick={() => setStage2ViewMode(mode as 'gantt' | 'matrix')}
+                            style={{
+                              padding: '4px 10px',
+                              fontSize: '10px',
+                              fontWeight: '700',
+                              border: 'none',
+                              cursor: 'pointer',
+                              background: stage2ViewMode === mode ? UI_THEME.accentCyan : 'transparent',
+                              color: stage2ViewMode === mode ? '#000' : UI_THEME.textMuted,
+                              transition: 'all 0.2s',
+                            }}
+                          >
+                            {label}
+                          </button>
+                        ))}
                       </div>
+
+                      {/* Zoom Controls (only for Gantt) */}
+                      {stage2ViewMode === 'gantt' && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: UI_THEME.controlBg, padding: '4px 8px', borderRadius: '6px', border: '1px solid ' + UI_THEME.controlBorder }}>
+                          <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Width:</span>
+                          <button onClick={() => setZoomX(prev => Math.max(VIEWER_CONFIG.gantt.minZoomX, prev - 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomX}%</span>
+                          <button onClick={() => setZoomX(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomX, prev + 25))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                          
+                          <div style={{ width: '1px', height: '12px', background: '#233150', margin: '0 4px' }} />
+
+                          <span style={{ fontSize: '10px', fontWeight: '600', color: UI_THEME.textMuted }}>Height:</span>
+                          <button onClick={() => setZoomY(prev => Math.max(VIEWER_CONFIG.gantt.minZoomY, prev - 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>-</button>
+                          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', minWidth: '32px', textAlign: 'center' }}>{zoomY}px</span>
+                          <button onClick={() => setZoomY(prev => Math.min(VIEWER_CONFIG.gantt.maxZoomY, prev + 2))} style={{ background: UI_THEME.controlHoverBg, border: 'none', color: UI_THEME.controlText, borderRadius: '4px', padding: '2px 6px', cursor: 'pointer', fontSize: '10px', fontWeight: '700' }}>+</button>
+                        </div>
+                      )}
                     </div>
 
                     {/* Role Legends with Checkboxes */}
@@ -740,83 +835,123 @@ export default function ProjectViewerPage() {
                     </div>
                   </div>
 
-                  {/* Gantt Timeline wrapper with overflow scroll */}
-                  <div style={{ width: '100%', overflowX: 'auto', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', background: UI_THEME.background }}>
-                    <div style={{ width: `${zoomX}%`, minWidth: '100%', padding: '12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
-                      {Object.entries(bankAllocationTimeline).map(([modName, modTimeline]: [string, any]) => {
-                        const { maxSemaphore, checkpoints, bankLanes } = modTimeline;
-                        const banks = Object.keys(bankLanes).map((k) => parseInt(k)).sort((a, b) => a - b);
-                        const totalBanks = banks.length > 0 ? Math.max(...banks) + 1 : 16;
-                        
-                        // Group empty banks to represent as '...'
-                        const renderItems: Array<{ type: 'bank'; idx: number } | { type: 'skip'; start: number; end: number }> = [];
-                        let skipStart: number | null = null;
+                  {/* ── GANTT VIEW ── */}
+                  {stage2ViewMode === 'gantt' && bankAllocationTimeline && (
+                    <div style={{ width: '100%', overflowX: 'auto', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', background: UI_THEME.background }}>
+                      <div style={{ width: `${zoomX}%`, minWidth: '100%', padding: '12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+                        {Object.entries(bankAllocationTimeline).map(([modName, modTimeline]: [string, any]) => {
+                          const { maxSemaphore, checkpoints, bankLanes } = modTimeline;
+                          const banks = Object.keys(bankLanes).map((k) => parseInt(k)).sort((a, b) => a - b);
+                          const totalBanks = banks.length > 0 ? Math.max(...banks) + 1 : 16;
+                          
+                          // Group empty banks to represent as '...'
+                          const renderItems: Array<{ type: 'bank'; idx: number } | { type: 'skip'; start: number; end: number }> = [];
+                          let skipStart: number | null = null;
 
-                        for (let i = 0; i < totalBanks; i++) {
-                          const isEmpty = !bankLanes[i] || !bankLanes[i].slots || bankLanes[i].slots.length === 0;
-                          if (isEmpty) {
-                            if (skipStart === null) {
-                              skipStart = i;
+                          for (let i = 0; i < totalBanks; i++) {
+                            const isEmpty = !bankLanes[i] || !bankLanes[i].slots || bankLanes[i].slots.length === 0;
+                            if (isEmpty) {
+                              if (skipStart === null) {
+                                skipStart = i;
+                              }
+                            } else {
+                              if (skipStart !== null) {
+                                renderItems.push({ type: 'skip', start: skipStart, end: i - 1 });
+                                skipStart = null;
+                              }
+                              renderItems.push({ type: 'bank', idx: i });
                             }
-                          } else {
-                            if (skipStart !== null) {
-                              renderItems.push({ type: 'skip', start: skipStart, end: i - 1 });
-                              skipStart = null;
-                            }
-                            renderItems.push({ type: 'bank', idx: i });
                           }
-                        }
-                        if (skipStart !== null) {
-                          renderItems.push({ type: 'skip', start: skipStart, end: totalBanks - 1 });
-                        }
+                          if (skipStart !== null) {
+                            renderItems.push({ type: 'skip', start: skipStart, end: totalBanks - 1 });
+                          }
 
-                        return (
-                          <div key={modName} style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                            
-                            {/* Horizontal timeline headers */}
-                            <div style={{ display: 'flex', width: '100%', marginBottom: '6px' }}>
-                              <div style={{ width: '80px', flexShrink: 0 }} /> {/* spacer label */}
+                          return (
+                            <div key={modName} style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                               
-                              <div style={{ flex: 1, position: 'relative', height: '18px' }}>
-                                {/* Checkpoint text labels */}
-                                {checkpoints.map((cp: number) => {
-                                  const leftPct = (cp / maxSemaphore) * 100;
-                                  return (
-                                    <div
-                                      key={cp}
-                                      style={{
-                                        position: 'absolute',
-                                        left: `${leftPct}%`,
-                                        transform: 'translateX(-50%)',
-                                        fontSize: '9px',
-                                        color: UI_THEME.textMuted,
-                                        fontFamily: 'var(--font-mono)',
-                                        fontWeight: '700',
-                                        top: '0px',
-                                      }}
-                                    >
-                                      {cp}
-                                    </div>
-                                  );
-                                })}
+                              {/* Horizontal timeline headers */}
+                              <div style={{ display: 'flex', width: '100%', marginBottom: '6px' }}>
+                                <div style={{ width: '80px', flexShrink: 0 }} /> {/* spacer label */}
+                                
+                                <div style={{ flex: 1, position: 'relative', height: '18px' }}>
+                                  {/* Checkpoint text labels */}
+                                  {checkpoints.map((cp: number) => {
+                                    const leftPct = (cp / maxSemaphore) * 100;
+                                    return (
+                                      <div
+                                        key={cp}
+                                        style={{
+                                          position: 'absolute',
+                                          left: `${leftPct}%`,
+                                          transform: 'translateX(-50%)',
+                                          fontSize: '9px',
+                                          color: UI_THEME.textMuted,
+                                          fontFamily: 'var(--font-mono)',
+                                          fontWeight: '700',
+                                          top: '0px',
+                                        }}
+                                      >
+                                        {cp}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
-                            </div>
 
-                            {/* Lanes content */}
-                            <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '6px', overflow: 'hidden', background: UI_THEME.background }}>
-                              {renderItems.map((item) => {
-                                if (item.type === 'skip') {
+                              {/* Lanes content */}
+                              <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '6px', overflow: 'hidden', background: UI_THEME.background }}>
+                                {renderItems.map((item) => {
+                                  if (item.type === 'skip') {
+                                    return (
+                                      <div
+                                        key={`skip-${item.start}-${item.end}`}
+                                        style={{
+                                          display: 'flex',
+                                          borderBottom: '1px solid ' + UI_THEME.gridLine,
+                                          height: '24px',
+                                          alignItems: 'center',
+                                          background: 'rgba(255, 255, 255, 0.02)'
+                                        }}
+                                      >
+                                        <div
+                                          style={{
+                                            width: '80px',
+                                            flexShrink: 0,
+                                            background: UI_THEME.cardBg,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRight: '1px solid #1e293b',
+                                            fontSize: '10px',
+                                            fontWeight: '600',
+                                            color: UI_THEME.textMuted,
+                                            height: '100%',
+                                          }}
+                                        >
+                                          ...
+                                        </div>
+                                        <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: '16px', color: UI_THEME.textMuted, fontSize: '10px', fontStyle: 'italic' }}>
+                                          Banks #{item.start} ~ #{item.end} are empty
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+
+                                  const bIdx = item.idx;
+                                  const bData = bankLanes[bIdx] || { slots: [], totalLanes: 1 };
+                                  const rowHeight = bData.totalLanes * (zoomY + 4) + 4;
+
                                   return (
                                     <div
-                                      key={`skip-${item.start}-${item.end}`}
+                                      key={bIdx}
                                       style={{
                                         display: 'flex',
-                                        borderBottom: '1px solid ' + UI_THEME.gridLine,
-                                        height: '24px',
-                                        alignItems: 'center',
-                                        background: 'rgba(255, 255, 255, 0.02)'
+                                        borderBottom: bIdx === totalBanks - 1 ? 'none' : '1px solid ' + UI_THEME.gridLine,
+                                        minHeight: `${rowHeight}px`,
+                                        alignItems: 'stretch',
                                       }}
                                     >
+                                      {/* Bank label */}
                                       <div
                                         style={{
                                           width: '80px',
@@ -829,137 +964,252 @@ export default function ProjectViewerPage() {
                                           fontSize: '10px',
                                           fontWeight: '600',
                                           color: UI_THEME.textMuted,
-                                          height: '100%',
+                                          padding: '2px',
                                         }}
                                       >
-                                        ...
+                                        Bank #{bIdx}
                                       </div>
-                                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingLeft: '16px', color: UI_THEME.textMuted, fontSize: '10px', fontStyle: 'italic' }}>
-                                        Banks #{item.start} ~ #{item.end} are empty
+
+                                      {/* Graph Area */}
+                                      <div style={{ flex: 1, position: 'relative', overflow: 'hidden', minHeight: `${rowHeight}px` }}>
+                                        {/* Gridlines */}
+                                        {checkpoints.map((cp: number) => {
+                                          const leftPct = (cp / maxSemaphore) * 100;
+                                          return (
+                                            <div
+                                              key={cp}
+                                              style={{
+                                                position: 'absolute',
+                                                left: `${leftPct}%`,
+                                                top: 0,
+                                                bottom: 0,
+                                                borderLeft: '1px dashed ' + UI_THEME.gridLine,
+                                                zIndex: 1,
+                                                pointerEvents: 'none',
+                                              }}
+                                            />
+                                          );
+                                        })}
+
+                                        {/* Render slot blocks */}
+                                        {bData.slots.map((slot: any) => {
+                                          const leftPct = (slot.start / maxSemaphore) * 100;
+                                          const widthPct = ((slot.end - slot.start) / maxSemaphore) * 100;
+                                          const topPos = 2 + slot.laneIdx * (zoomY + 4);
+                                          const color = getRoleColor(slot.role);
+
+                                          return (
+                                            <div
+                                              key={slot.bankslot_id}
+                                              onMouseEnter={() => setHoveredSlot(slot)}
+                                              onMouseMove={(e) => setTooltipPos({ x: e.clientX, y: e.clientY })}
+                                              onMouseLeave={() => setHoveredSlot(null)}
+                                              style={{
+                                                position: 'absolute',
+                                                left: `${leftPct}%`,
+                                                width: `${widthPct}%`,
+                                                top: `${topPos}px`,
+                                                height: `${zoomY}px`,
+                                                background: `linear-gradient(135deg, ${color}cc, ${color})`,
+                                                border: `1px solid ${color}`,
+                                                borderRadius: '3px',
+                                                cursor: 'pointer',
+                                                zIndex: 2,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                padding: '0 2px',
+                                                boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                                                overflow: 'hidden',
+                                                transition: 'filter 0.2s',
+                                              }}
+                                              onMouseOver={(e) => {
+                                                e.currentTarget.style.filter = 'brightness(1.15)';
+                                              }}
+                                              onMouseOut={(e) => {
+                                                e.currentTarget.style.filter = 'none';
+                                              }}
+                                            >
+                                              <div
+                                                style={{
+                                                  fontSize: zoomY < 14 ? '7px' : '9px',
+                                                  fontWeight: '700',
+                                                  color: '#fff',
+                                                  whiteSpace: 'nowrap',
+                                                  textOverflow: 'ellipsis',
+                                                  overflow: 'hidden',
+                                                  textShadow: '0 1px 1px rgba(0,0,0,0.5)',
+                                                }}
+                                              >
+                                                {`${slot.role} (${slot.start}~${slot.end})`}
+                                              </div>
+                                            </div>
+                                          );
+                                        })}
                                       </div>
                                     </div>
                                   );
-                                }
-
-                                const bIdx = item.idx;
-                                const bData = bankLanes[bIdx] || { slots: [], totalLanes: 1 };
-                                const rowHeight = bData.totalLanes * (zoomY + 4) + 4;
-
-                                return (
-                                  <div
-                                    key={bIdx}
-                                    style={{
-                                      display: 'flex',
-                                      borderBottom: bIdx === totalBanks - 1 ? 'none' : '1px solid ' + UI_THEME.gridLine,
-                                      minHeight: `${rowHeight}px`,
-                                      alignItems: 'stretch',
-                                    }}
-                                  >
-                                    {/* Bank label */}
-                                    <div
-                                      style={{
-                                        width: '80px',
-                                        flexShrink: 0,
-                                        background: UI_THEME.cardBg,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        borderRight: '1px solid #1e293b',
-                                        fontSize: '10px',
-                                        fontWeight: '600',
-                                        color: UI_THEME.textMuted,
-                                        padding: '2px',
-                                      }}
-                                    >
-                                      Bank #{bIdx}
-                                    </div>
-
-                                    {/* Graph Area */}
-                                    <div style={{ flex: 1, position: 'relative', overflow: 'hidden', minHeight: `${rowHeight}px` }}>
-                                      {/* Gridlines */}
-                                      {checkpoints.map((cp: number) => {
-                                        const leftPct = (cp / maxSemaphore) * 100;
-                                        return (
-                                          <div
-                                            key={cp}
-                                            style={{
-                                              position: 'absolute',
-                                              left: `${leftPct}%`,
-                                              top: 0,
-                                              bottom: 0,
-                                              borderLeft: '1px dashed ' + UI_THEME.gridLine,
-                                              zIndex: 1,
-                                              pointerEvents: 'none',
-                                            }}
-                                          />
-                                        );
-                                      })}
-
-                                      {/* Render slot blocks */}
-                                      {bData.slots.map((slot: any) => {
-                                        const leftPct = (slot.start / maxSemaphore) * 100;
-                                        const widthPct = ((slot.end - slot.start) / maxSemaphore) * 100;
-                                        const topPos = 2 + slot.laneIdx * (zoomY + 4);
-                                        const color = getRoleColor(slot.role);
-
-                                        return (
-                                          <div
-                                            key={slot.bankslot_id}
-                                            onMouseEnter={() => setHoveredSlot(slot)}
-                                            onMouseMove={(e) => setTooltipPos({ x: e.clientX, y: e.clientY })}
-                                            onMouseLeave={() => setHoveredSlot(null)}
-                                            style={{
-                                              position: 'absolute',
-                                              left: `${leftPct}%`,
-                                              width: `${widthPct}%`,
-                                              top: `${topPos}px`,
-                                              height: `${zoomY}px`,
-                                              background: `linear-gradient(135deg, ${color}cc, ${color})`,
-                                              border: `1px solid ${color}`,
-                                              borderRadius: '3px',
-                                              cursor: 'pointer',
-                                              zIndex: 2,
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              padding: '0 2px',
-                                              boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
-                                              overflow: 'hidden',
-                                              transition: 'filter 0.2s',
-                                            }}
-                                            onMouseOver={(e) => {
-                                              e.currentTarget.style.filter = 'brightness(1.15)';
-                                            }}
-                                            onMouseOut={(e) => {
-                                              e.currentTarget.style.filter = 'none';
-                                            }}
-                                          >
-                                            <div
-                                              style={{
-                                                fontSize: zoomY < 14 ? '7px' : '9px',
-                                                fontWeight: '700',
-                                                color: '#fff',
-                                                whiteSpace: 'nowrap',
-                                                textOverflow: 'ellipsis',
-                                                overflow: 'hidden',
-                                                textShadow: '0 1px 1px rgba(0,0,0,0.5)',
-                                              }}
-                                            >
-                                              {`${slot.role} (${slot.start}~${slot.end})`}
-                                            </div>
-                                          </div>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                                })}
+                              </div>
                             </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ── MATRIX VIEW (Role × Semaphore) ── */}
+                  {stage2ViewMode === 'matrix' && matrixViewData && (
+                    <div style={{ overflowX: 'auto' }}>
+                      {Object.entries(matrixViewData).map(([modName, modData]: [string, any]) => {
+                        const { roles, semaphores, subblocks } = modData;
+                        // Sort subblock keys
+                        const sbKeys = Object.keys(subblocks).sort();
+
+                        return (
+                          <div key={modName} style={{ marginBottom: '24px' }}>
+                            <div style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.textMuted, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                              Module: {modName}
+                            </div>
+
+                            {sbKeys.map((sbKey, sbIdx) => {
+                              const sbRoleMap = subblocks[sbKey];
+                              // Use only semaphores that appear in this subblock
+                              const sbSemaphores = Array.from(
+                                new Set(roles.flatMap((r: string) => Object.keys(sbRoleMap[r] || {}).map(Number)))
+                              ).sort((a: number, b: number) => a - b) as number[];
+
+                              // alternating subtle bg per subblock
+                              const sbBg = sbIdx % 2 === 0 ? 'rgba(56,189,248,0.03)' : 'rgba(168,85,247,0.03)';
+
+                              return (
+                                <div key={sbKey} style={{ marginBottom: '16px', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px', overflow: 'hidden', background: sbBg }}>
+                                  {/* Subblock label */}
+                                  <div style={{ padding: '6px 12px', borderBottom: '1px solid ' + UI_THEME.cardBorder, fontSize: '10px', fontWeight: '700', color: UI_THEME.accentAmber, background: 'rgba(0,0,0,0.2)' }}>
+                                    Subblock: [{sbKey}]
+                                  </div>
+
+                                  <div style={{ overflowX: 'auto' }}>
+                                    <table style={{ borderCollapse: 'collapse', fontSize: '11px', width: '100%', minWidth: 'max-content' }}>
+                                      <thead>
+                                        <tr>
+                                          {/* Role column header */}
+                                          <th style={{
+                                            position: 'sticky', left: 0, zIndex: 2,
+                                            background: UI_THEME.cardBg,
+                                            padding: '6px 14px',
+                                            borderBottom: '2px solid ' + UI_THEME.cardBorder,
+                                            borderRight: '2px solid ' + UI_THEME.cardBorder,
+                                            fontSize: '10px', fontWeight: '700',
+                                            color: UI_THEME.textMuted, textAlign: 'left',
+                                            whiteSpace: 'nowrap',
+                                          }}>
+                                            Role \ Semaphore
+                                          </th>
+                                          {sbSemaphores.map((sem: number) => (
+                                            <th key={sem} style={{
+                                              padding: '6px 10px',
+                                              borderBottom: '2px solid ' + UI_THEME.cardBorder,
+                                              borderRight: '1px solid ' + UI_THEME.gridLine,
+                                              fontSize: '10px', fontWeight: '700',
+                                              color: UI_THEME.accentCyan,
+                                              textAlign: 'center',
+                                              background: UI_THEME.cardBg,
+                                              whiteSpace: 'nowrap',
+                                              fontFamily: 'var(--font-mono)',
+                                            }}>
+                                              {sem}
+                                            </th>
+                                          ))}
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {roles.map((role: string, rIdx: number) => {
+                                          const roleColor = getRoleColor(role);
+                                          const roleMap = sbRoleMap[role] || {};
+                                          return (
+                                            <tr key={role} style={{ background: rIdx % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)' }}>
+                                              {/* Role label */}
+                                              <td style={{
+                                                position: 'sticky', left: 0, zIndex: 1,
+                                                background: rIdx % 2 === 0 ? UI_THEME.cardBg : UI_THEME.background,
+                                                padding: '6px 14px',
+                                                borderRight: '2px solid ' + UI_THEME.cardBorder,
+                                                borderBottom: '1px solid ' + UI_THEME.gridLine,
+                                                fontWeight: '700',
+                                                color: roleColor,
+                                                fontSize: '10px',
+                                                whiteSpace: 'nowrap',
+                                              }}>
+                                                <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                  <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: roleColor, display: 'inline-block', flexShrink: 0 }} />
+                                                  {role}
+                                                </span>
+                                              </td>
+                                              {/* Cells */}
+                                              {sbSemaphores.map((sem: number) => {
+                                                const cells = roleMap[sem] || [];
+                                                return (
+                                                  <td key={sem} style={{
+                                                    padding: '4px 6px',
+                                                    borderRight: '1px solid ' + UI_THEME.gridLine,
+                                                    borderBottom: '1px solid ' + UI_THEME.gridLine,
+                                                    textAlign: 'center',
+                                                    verticalAlign: 'middle',
+                                                    minWidth: '48px',
+                                                  }}>
+                                                    {cells.length > 0 ? (
+                                                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px', justifyContent: 'center' }}>
+                                                        {cells.map(({ bank_idx, slot }: any, ci: number) => (
+                                                          <span
+                                                            key={ci}
+                                                            onMouseEnter={() => setHoveredSlot({ ...slot, start: 0, end: slot.semaphore })}
+                                                            onMouseMove={(e) => setTooltipPos({ x: e.clientX, y: e.clientY })}
+                                                            onMouseLeave={() => setHoveredSlot(null)}
+                                                            style={{
+                                                              display: 'inline-flex',
+                                                              alignItems: 'center',
+                                                              justifyContent: 'center',
+                                                              minWidth: '22px',
+                                                              height: '22px',
+                                                              borderRadius: '4px',
+                                                              background: `${roleColor}33`,
+                                                              border: `1px solid ${roleColor}88`,
+                                                              color: roleColor,
+                                                              fontFamily: 'var(--font-mono)',
+                                                              fontWeight: '800',
+                                                              fontSize: '10px',
+                                                              cursor: 'pointer',
+                                                              transition: 'background 0.15s',
+                                                            }}
+                                                            onMouseOver={(e) => { e.currentTarget.style.background = `${roleColor}66`; }}
+                                                            onMouseOut={(e) => { e.currentTarget.style.background = `${roleColor}33`; }}
+                                                            title={`Bank #${bank_idx} | Role: ${slot.role} | Sema: ${sem}`}
+                                                          >
+                                                            B{bank_idx}
+                                                          </span>
+                                                        ))}
+                                                      </div>
+                                                    ) : (
+                                                      <span style={{ color: UI_THEME.gridLine, fontSize: '10px' }}>—</span>
+                                                    )}
+                                                  </td>
+                                                );
+                                              })}
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         );
                       })}
                     </div>
-                  </div>
+                  )}
                 </div>
               ) : (
                 <div style={{ background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', padding: '32px', textAlign: 'center', color: UI_THEME.textMuted }}>
@@ -1392,109 +1642,70 @@ export default function ProjectViewerPage() {
                     {stage3Tab === 'dma' && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         {activePlan.dma_cmds && activePlan.dma_cmds.length > 0 ? (
-                          activePlan.dma_cmds.map((cmd: any, idx: number) => {
-                            const codeObj = typeof cmd.cmd_code === 'object' && cmd.cmd_code !== null ? cmd.cmd_code : null;
-                            const codeStr = cmd.cmd_code_txt
-                              ? cmd.cmd_code_txt
-                              : typeof cmd.cmd_code === 'string'
-                                ? cmd.cmd_code
-                                : null;
-                            const roleColor = getRoleColor(cmd.role || '');
-                            return (
-                              <div
-                                key={idx}
-                                style={{
-                                  background: UI_THEME.cardBg,
-                                  border: '1px solid ' + UI_THEME.cardBorder,
-                                  borderRadius: '10px',
-                                  overflow: 'hidden',
-                                }}
-                              >
-                                {/* Card Header */}
-                                <div style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '12px',
-                                  padding: '10px 16px',
-                                  background: 'rgba(0,0,0,0.15)',
-                                  borderBottom: '1px solid ' + UI_THEME.cardBorder,
-                                  flexWrap: 'wrap',
-                                }}>
-                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: UI_THEME.textMuted }}>
-                                    Slot #{cmd.bankslot_id ?? idx}
-                                  </span>
-                                  <span style={{ fontSize: '10px', color: UI_THEME.textMuted }}>
-                                    Bank #{cmd.bank_idx}
-                                  </span>
-                                  <span style={{
-                                    fontSize: '11px', fontWeight: '700',
-                                    color: roleColor,
-                                    background: `${roleColor}22`,
-                                    padding: '2px 8px', borderRadius: '4px',
-                                  }}>
-                                    {cmd.role}
-                                  </span>
-                                  {cmd.cmd_sema_id != null && (
-                                    <span style={{ marginLeft: 'auto', fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#f59e0b', fontWeight: '600' }}>
-                                      Sema #{cmd.cmd_sema_id} {cmd.cmd_sema_bit ? `bit: ${cmd.cmd_sema_bit}` : ''}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                  {/* Comment */}
-                                  {cmd.cmd_code_comment && (
-                                    <div style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>
-                                      {cmd.cmd_code_comment}
-                                    </div>
-                                  )}
-
-                                  {/* Structured cmd_code fields */}
-                                  {codeObj && (
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '6px' }}>
-                                      {Object.entries(codeObj).map(([field, val]) => (
-                                        <div key={field} style={{
-                                          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                          background: 'rgba(0,0,0,0.15)', borderRadius: '4px',
-                                          padding: '3px 8px', fontSize: '11px',
-                                          border: '1px solid rgba(255,255,255,0.03)',
-                                        }}>
-                                          <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)', marginRight: '8px' }}>
-                                            {field}:
-                                          </span>
-                                          <span style={{ color: UI_THEME.accentCyan, fontFamily: 'var(--font-mono)', fontWeight: '600', wordBreak: 'break-all' }}>
-                                            {typeof val === 'number'
-                                              ? (field.includes('addr') || field.includes('offset') || field.includes('start') || field === 'mmu_sema'
-                                                  ? `0x${(val as number).toString(16).toUpperCase()}`
-                                                  : String(val))
-                                              : String(val)}
-                                          </span>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-
-                                  {/* cmd_code_txt C-style text */}
-                                  {codeStr && (
-                                    <pre style={{
-                                      margin: 0, padding: '8px 12px',
-                                      background: 'rgba(0,0,0,0.25)',
-                                      borderRadius: '6px',
-                                      fontFamily: 'var(--font-mono)',
-                                      fontSize: '10.5px',
-                                      color: '#94a3b8',
-                                      overflowX: 'auto',
-                                      whiteSpace: 'pre-wrap',
-                                      wordBreak: 'break-all',
-                                      border: '1px solid rgba(255,255,255,0.04)',
-                                    }}>
-                                      {codeStr}
-                                    </pre>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })
+                          <div style={{ overflowX: 'auto', border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '10px', background: UI_THEME.background }}>
+                            <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '11px', minWidth: '900px' }}>
+                              <thead>
+                                <tr style={{ background: UI_THEME.cardBg, borderBottom: '2px solid ' + UI_THEME.cardBorder }}>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>#</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>Slot</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>Bank</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>Role</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>Sema ID / Bit</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>DDR Offset</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>TCM Addr</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>WH / C</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left', whiteSpace: 'nowrap' }}>Mode</th>
+                                  <th style={{ padding: '8px 12px', color: UI_THEME.textMuted, fontWeight: '700', textAlign: 'left' }}>Comment</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {activePlan.dma_cmds.map((cmd: any, idx: number) => {
+                                  const codeObj = typeof cmd.cmd_code === 'object' && cmd.cmd_code !== null ? cmd.cmd_code : null;
+                                  const roleColor = getRoleColor(cmd.role || '');
+                                  const rowBg = idx % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)';
+                                  return (
+                                    <tr
+                                      key={idx}
+                                      style={{ borderBottom: '1px solid ' + UI_THEME.gridLine, background: rowBg }}
+                                      onMouseOver={(e) => e.currentTarget.style.background = 'rgba(56,189,248,0.05)'}
+                                      onMouseOut={(e) => e.currentTarget.style.background = rowBg}
+                                    >
+                                      <td style={{ padding: '7px 12px', color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{idx}</td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.textLight }}>#{cmd.bankslot_id ?? idx}</td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.textLight }}>#{cmd.bank_idx ?? '—'}</td>
+                                      <td style={{ padding: '7px 12px' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: '700', color: roleColor, background: `${roleColor}22`, padding: '2px 7px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+                                          {cmd.role || '—'}
+                                        </span>
+                                      </td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: '#f59e0b', fontWeight: '600', whiteSpace: 'nowrap' }}>
+                                        {cmd.cmd_sema_id != null ? `#${cmd.cmd_sema_id}` : '—'}
+                                        {cmd.cmd_sema_bit ? ` / ${cmd.cmd_sema_bit}` : ''}
+                                      </td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', fontSize: '10px', color: UI_THEME.accentCyan, maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                                        title={codeObj?.ddr_offset ?? '—'}>
+                                        {codeObj?.ddr_offset ?? '—'}
+                                      </td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.accentAmber }}>
+                                        {codeObj?.tcm_addr != null ? `0x${codeObj.tcm_addr.toString(16).toUpperCase()}` : '—'}
+                                      </td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.textLight }}>
+                                        {codeObj ? `${codeObj.wh ?? '—'} / ${codeObj.c ?? '—'}` : '—'}
+                                      </td>
+                                      <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: UI_THEME.textMuted }}>
+                                        {codeObj?.mode ?? '—'}
+                                      </td>
+                                      <td style={{ padding: '7px 12px', color: UI_THEME.textMuted, fontStyle: 'italic', fontSize: '10px', maxWidth: '280px' }}>
+                                        <span title={cmd.cmd_code_comment ?? ''}>
+                                          {cmd.cmd_code_comment ?? (cmd.cmd_code_txt ? cmd.cmd_code_txt.slice(0, 60) + '…' : '—')}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
                         ) : (
                           <div style={{ padding: '24px', textAlign: 'center', color: UI_THEME.textMuted, background: UI_THEME.cardBg, border: '1px solid ' + UI_THEME.cardBorder, borderRadius: '8px' }}>
                             No DMA commands in this layer.
@@ -1511,7 +1722,7 @@ export default function ProjectViewerPage() {
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             {activePlan.sub_cmds.map((sub: any, idx: number) => {
                               const units = Object.entries(sub).filter(
-                                ([k, v]) => k !== 'step_id' && k !== 'kind' && k !== 'cmd_index' && k !== '_comment1' && v !== null && (!Array.isArray(v) || v.length > 0)
+                                ([k, v]) => k !== 'step_id' && k !== 'kind' && k !== 'cmd_index' && k !== '_comment1' && v !== null && (!Array.isArray(v) || (v as any[]).length > 0)
                               );
 
                               if (units.length === 0) return null;
@@ -1522,95 +1733,179 @@ export default function ProjectViewerPage() {
                                   style={{
                                     background: UI_THEME.cardBg,
                                     border: '1px solid ' + UI_THEME.cardBorder,
-                                    borderRadius: '8px',
-                                    padding: '16px',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '12px'
+                                    borderRadius: '10px',
+                                    overflow: 'hidden',
                                   }}
                                 >
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid ' + UI_THEME.cardBorder, paddingBottom: '8px' }}>
-                                    <span style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>SUB CMD INDEX #{idx}</span>
+                                  {/* Header */}
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', background: 'rgba(168,85,247,0.07)', borderBottom: '1px solid ' + UI_THEME.cardBorder }}>
+                                    <span style={{ fontSize: '10px', fontWeight: '700', background: 'rgba(168,85,247,0.2)', color: '#c084fc', padding: '2px 8px', borderRadius: '4px', fontFamily: 'var(--font-mono)' }}>
+                                      SUB CMD #{idx}
+                                    </span>
+                                    {sub._comment1 && (
+                                      <span style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>{sub._comment1}</span>
+                                    )}
                                   </div>
 
-                                  {units.map(([unitName, unitData]: [string, any]) => {
-                                    const items = Array.isArray(unitData) ? unitData : [unitData];
-                                    return items.map((unit: any, subIdx: number) => {
-                                      const op = unit.payload?.op;
-                                      return (
-                                        <div
-                                          key={`${unitName}-${subIdx}`}
-                                          style={{
-                                            background: 'rgba(255,255,255,0.01)',
-                                            border: '1px solid rgba(255,255,255,0.03)',
-                                            borderRadius: '6px',
-                                            padding: '12px',
-                                            marginBottom: '8px'
-                                          }}
-                                        >
-                                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                                            <span
-                                              style={{
-                                                fontSize: '10px',
-                                                fontWeight: '850',
-                                                background: 'rgba(168, 85, 247, 0.15)',
-                                                color: '#c084fc',
-                                                padding: '2px 6px',
-                                                borderRadius: '3px',
-                                                textTransform: 'uppercase'
-                                              }}
-                                            >
-                                              {unitName}
-                                            </span>
-                                            {unit.comment && (
-                                              <span style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>
-                                                ({unit.comment})
-                                              </span>
-                                            )}
-                                            {op?.op_type && (
-                                              <span style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.accentCyan }}>
-                                                Type: {op.op_type}
-                                              </span>
-                                            )}
-                                          </div>
+                                  <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                    {units.map(([unitName, unitData]: [string, any]) => {
+                                      const items = Array.isArray(unitData) ? unitData : [unitData];
+                                      return items.map((unit: any, subIdx: number) => {
+                                        const payload = unit.payload;
+                                        const op = payload?.op;
+                                        const tensors = payload?.tensors;
+                                        const addrs = payload?.addrs;
 
-                                          {unit.cmd_code && (
-                                            <div style={{ marginBottom: '10px' }}>
-                                              <span style={{ fontSize: '10px', color: UI_THEME.textMuted, display: 'block', marginBottom: '4px' }}>Command Code:</span>
-                                              <code style={{ fontSize: '11px', color: UI_THEME.accentAmber, fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>
-                                                {unit.cmd_code}
-                                              </code>
+                                        return (
+                                          <div
+                                            key={`${unitName}-${subIdx}`}
+                                            style={{ border: '1px solid rgba(168,85,247,0.2)', borderRadius: '8px', overflow: 'hidden' }}
+                                          >
+                                            {/* Unit Header */}
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', padding: '8px 14px', background: 'rgba(0,0,0,0.2)', borderBottom: '1px solid rgba(168,85,247,0.15)' }}>
+                                              <span style={{ fontSize: '10px', fontWeight: '800', background: 'rgba(168,85,247,0.2)', color: '#c084fc', padding: '2px 6px', borderRadius: '3px', textTransform: 'uppercase' }}>
+                                                {unitName}
+                                              </span>
+                                              {unit.comment && (
+                                                <span style={{ fontSize: '11px', color: UI_THEME.textMuted, fontStyle: 'italic' }}>({unit.comment})</span>
+                                              )}
+                                              {op?.op_type && (
+                                                <span style={{ fontSize: '11px', fontWeight: '700', color: UI_THEME.accentCyan, background: 'rgba(56,189,248,0.1)', padding: '1px 8px', borderRadius: '4px' }}>
+                                                  {op.op_type}
+                                                </span>
+                                              )}
+                                              {op?.fused_activation_type && op.fused_activation_type !== '' && (
+                                                <span style={{ fontSize: '10px', color: '#4ade80', background: 'rgba(74,222,128,0.1)', padding: '1px 6px', borderRadius: '4px' }}>
+                                                  Act: {op.fused_activation_type}
+                                                </span>
+                                              )}
                                             </div>
-                                          )}
 
-                                          {op && (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', background: 'rgba(0,0,0,0.15)', padding: '10px 12px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.02)', color: UI_THEME.textLight }}>
-                                              {op.fused_activation_type && (
-                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
-                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Activation:</strong> {op.fused_activation_type}
-                                                </div>
-                                              )}
-                                              {op.ofm_order && (
-                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
-                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>OFM Order:</strong> {op.ofm_order}
-                                                </div>
-                                              )}
-                                              {op.kernel && (
-                                                <div style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
-                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Kernel:</strong> {op.kernel.kx}x{op.kernel.ky} (stride: {op.kernel.stride_x}x{op.kernel.stride_y}, pad: t{op.kernel.tpad}/b{op.kernel.bpad}/l{op.kernel.lpad}/r{op.kernel.rpad})
-                                                </div>
-                                              )}
-                                              {op.sema_enable !== undefined && (
+                                            <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                              {/* Tensors (IFM/OFM/WGT shapes/addrs) */}
+                                              {tensors && Object.keys(tensors).length > 0 && (
                                                 <div>
-                                                  <strong style={{ color: UI_THEME.textMuted, marginRight: '8px' }}>Sema:</strong> {op.sema_enable ? `Enabled (sel: ${op.sema_sel}, dnum: ${op.sema_dnum})` : 'Disabled'}
+                                                  <div style={{ fontSize: '10px', fontWeight: '700', color: UI_THEME.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Tensors</div>
+                                                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '6px' }}>
+                                                    {Object.entries(tensors).map(([tname, tval]: [string, any]) => (
+                                                      <div key={tname} style={{ background: 'rgba(0,0,0,0.15)', borderRadius: '5px', padding: '6px 10px', fontSize: '11px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                                                        <div style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '3px' }}>{tname}</div>
+                                                        <div style={{ color: UI_THEME.accentCyan, fontFamily: 'var(--font-mono)', fontWeight: '600', wordBreak: 'break-all', fontSize: '10px' }}>
+                                                          {typeof tval === 'object' ? JSON.stringify(tval) : String(tval)}
+                                                        </div>
+                                                      </div>
+                                                    ))}
+                                                  </div>
+                                                </div>
+                                              )}
+
+                                              {/* Addresses */}
+                                              {addrs && Object.keys(addrs).length > 0 && (
+                                                <div>
+                                                  <div style={{ fontSize: '10px', fontWeight: '700', color: UI_THEME.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>Addresses</div>
+                                                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '6px' }}>
+                                                    {Object.entries(addrs).map(([aname, aval]: [string, any]) => (
+                                                      <div key={aname} style={{ background: 'rgba(245,158,11,0.06)', borderRadius: '5px', padding: '6px 10px', fontSize: '11px', border: '1px solid rgba(245,158,11,0.15)' }}>
+                                                        <div style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)', fontSize: '10px', marginBottom: '3px' }}>{aname}</div>
+                                                        <div style={{ color: UI_THEME.accentAmber, fontFamily: 'var(--font-mono)', fontWeight: '600', fontSize: '10px' }}>
+                                                          {typeof aval === 'number' ? `0x${aval.toString(16).toUpperCase()} (${aval})` : String(aval)}
+                                                        </div>
+                                                      </div>
+                                                    ))}
+                                                  </div>
+                                                </div>
+                                              )}
+
+                                              {/* Op fields grouped */}
+                                              {op && (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                  {/* Kernel */}
+                                                  {op.kernel && (
+                                                    <div style={{ background: 'rgba(56,189,248,0.04)', borderRadius: '6px', padding: '10px 12px', border: '1px solid rgba(56,189,248,0.12)' }}>
+                                                      <div style={{ fontSize: '10px', fontWeight: '700', color: UI_THEME.accentCyan, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Kernel</div>
+                                                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '5px' }}>
+                                                        {Object.entries(op.kernel).map(([kk, kv]) => (
+                                                          <div key={kk} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 7px', background: 'rgba(0,0,0,0.15)', borderRadius: '4px', fontSize: '10px' }}>
+                                                            <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{kk}</span>
+                                                            <span style={{ color: UI_THEME.textLight, fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{String(kv)}</span>
+                                                          </div>
+                                                        ))}
+                                                      </div>
+                                                    </div>
+                                                  )}
+
+                                                  {/* Sema */}
+                                                  {op.sema && (
+                                                    <div style={{ background: 'rgba(245,158,11,0.04)', borderRadius: '6px', padding: '10px 12px', border: '1px solid rgba(245,158,11,0.12)' }}>
+                                                      <div style={{ fontSize: '10px', fontWeight: '700', color: UI_THEME.accentAmber, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Semaphore</div>
+                                                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '5px' }}>
+                                                        {Object.entries(op.sema).map(([sk, sv]) => (
+                                                          <div key={sk} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 7px', background: 'rgba(0,0,0,0.15)', borderRadius: '4px', fontSize: '10px' }}>
+                                                            <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{sk}</span>
+                                                            <span style={{ color: sv ? UI_THEME.accentAmber : UI_THEME.textMuted, fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{String(sv)}</span>
+                                                          </div>
+                                                        ))}
+                                                      </div>
+                                                    </div>
+                                                  )}
+
+                                                  {/* CFC */}
+                                                  {op.cfc && (
+                                                    <div style={{ background: 'rgba(168,85,247,0.04)', borderRadius: '6px', padding: '10px 12px', border: '1px solid rgba(168,85,247,0.12)' }}>
+                                                      <div style={{ fontSize: '10px', fontWeight: '700', color: '#c084fc', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>CFC</div>
+                                                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '5px' }}>
+                                                        {Object.entries(op.cfc).map(([ck, cv]) => (
+                                                          <div key={ck} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 7px', background: 'rgba(0,0,0,0.15)', borderRadius: '4px', fontSize: '10px' }}>
+                                                            <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{ck}</span>
+                                                            <span style={{ color: cv === 'bypass' || cv === 0 ? UI_THEME.textMuted : '#c084fc', fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{String(cv)}</span>
+                                                          </div>
+                                                        ))}
+                                                      </div>
+                                                    </div>
+                                                  )}
+
+                                                  {/* Broadcast */}
+                                                  {op.broadcast && Object.values(op.broadcast).some((v: any) => v !== 0) && (
+                                                    <div style={{ background: 'rgba(16,185,129,0.04)', borderRadius: '6px', padding: '10px 12px', border: '1px solid rgba(16,185,129,0.12)' }}>
+                                                      <div style={{ fontSize: '10px', fontWeight: '700', color: '#34d399', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Broadcast</div>
+                                                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '5px' }}>
+                                                        {Object.entries(op.broadcast).map(([bk, bv]) => (
+                                                          <div key={bk} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 7px', background: 'rgba(0,0,0,0.15)', borderRadius: '4px', fontSize: '10px' }}>
+                                                            <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{bk}</span>
+                                                            <span style={{ color: bv ? '#34d399' : UI_THEME.textMuted, fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{String(bv)}</span>
+                                                          </div>
+                                                        ))}
+                                                      </div>
+                                                    </div>
+                                                  )}
+
+                                                  {/* Other op fields (scalar) */}
+                                                  {(() => {
+                                                    const skip = new Set(['op_type', 'fused_activation_type', 'kernel', 'sema', 'cfc', 'broadcast', 'funct_mask']);
+                                                    const scalarEntries = Object.entries(op).filter(([k, v]) => !skip.has(k) && typeof v !== 'object');
+                                                    if (scalarEntries.length === 0) return null;
+                                                    return (
+                                                      <div style={{ background: 'rgba(0,0,0,0.1)', borderRadius: '6px', padding: '10px 12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                                        <div style={{ fontSize: '10px', fontWeight: '700', color: UI_THEME.textMuted, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Other Settings</div>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '5px' }}>
+                                                          {scalarEntries.map(([ek, ev]) => (
+                                                            <div key={ek} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 7px', background: 'rgba(0,0,0,0.15)', borderRadius: '4px', fontSize: '10px' }}>
+                                                              <span style={{ color: UI_THEME.textMuted, fontFamily: 'var(--font-mono)' }}>{ek}</span>
+                                                              <span style={{ color: ev === 0 || ev === '' ? UI_THEME.textMuted : UI_THEME.textLight, fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{String(ev)}</span>
+                                                            </div>
+                                                          ))}
+                                                        </div>
+                                                      </div>
+                                                    );
+                                                  })()}
                                                 </div>
                                               )}
                                             </div>
-                                          )}
-                                        </div>
-                                      );
-                                    });
-                                  })}
+                                          </div>
+                                        );
+                                      });
+                                    })}
+                                  </div>
                                 </div>
                               );
                             })}

@@ -877,7 +877,9 @@ export default function CodePage() {
                       padding: '16px',
                       flex: 1,
                       overflowX: 'auto',
-                      color: UI_THEME.textLight,
+                      color: theme === 'dark' ? '#e2e8f0' : UI_THEME.textLight,
+                      fontWeight: 450,
+                      letterSpacing: '0.01em',
                     }}>
                       <code dangerouslySetInnerHTML={{ __html: highlightedCode }} />
                     </pre>
