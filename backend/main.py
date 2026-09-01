@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from api.project import router as project_router
 from api.graph import router as graph_router
 from api.system import router as system_router
+from api.comparator import router as comparator_router
 from services.access_log_service import log_access
 
 app = FastAPI(
@@ -56,6 +57,7 @@ app.add_middleware(
 app.include_router(project_router)
 app.include_router(graph_router)
 app.include_router(system_router)
+app.include_router(comparator_router)
 
 
 @app.get("/api/health")

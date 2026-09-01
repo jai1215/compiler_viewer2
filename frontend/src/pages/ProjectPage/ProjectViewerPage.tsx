@@ -1062,7 +1062,7 @@ export default function ProjectViewerPage() {
                   {stage2ViewMode === 'matrix' && matrixViewData && (
                     <div style={{ overflowX: 'auto' }}>
                       {Object.entries(matrixViewData).map(([modName, modData]: [string, any]) => {
-                        const { roles, semaphores, subblocks } = modData;
+                        const { roles, subblocks } = modData;
                         // Sort subblock keys
                         const sbKeys = Object.keys(subblocks).sort();
 
@@ -1077,7 +1077,7 @@ export default function ProjectViewerPage() {
                               // Use only semaphores that appear in this subblock
                               const sbSemaphores = Array.from(
                                 new Set(roles.flatMap((r: string) => Object.keys(sbRoleMap[r] || {}).map(Number)))
-                              ).sort((a: number, b: number) => a - b) as number[];
+                              ).sort((a: any, b: any) => Number(a) - Number(b)) as number[];
 
                               // alternating subtle bg per subblock
                               const sbBg = sbIdx % 2 === 0 ? 'rgba(56,189,248,0.03)' : 'rgba(168,85,247,0.03)';

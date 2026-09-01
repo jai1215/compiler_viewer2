@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  FolderOpen, GitBranch, Layers, Settings, ChevronRight, PanelLeftClose
+  FolderOpen, GitBranch, Layers, Settings, ChevronRight, PanelLeftClose, FileDiff
 } from 'lucide-react';
 import { useLayoutStore } from '../stores/layoutStore';
 
@@ -46,6 +46,13 @@ const MENU: MenuItem[] = [
     children: [
       { label: 'Tensor List', path: '/tensor' },
       { label: 'Tensor Detail', path: '/tensor/detail' },
+    ],
+  },
+  {
+    label: 'Util',
+    icon: <FileDiff size={15} />,
+    children: [
+      { label: 'Tensor Comparator', path: '/util/comparator' },
     ],
   },
   { label: 'Settings', icon: <Settings size={15} />, path: '/settings' },

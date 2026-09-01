@@ -19,6 +19,7 @@ import SchedulingPage from './pages/SchedulingPage';
 import ProfilingPage from './pages/ProfilingPage';
 import CodePage from './pages/CodePage';
 import SettingsPage from './pages/SettingsPage';
+import { TensorComparatorPage } from './features/tensor-comparator';
 import { useLayoutStore } from './stores/layoutStore';
 import UrlPathLoader from './components/UrlPathLoader';
 
@@ -88,6 +89,8 @@ export default function App() {
             <Route path="/profiling" element={<ProfilingPage />} />
             <Route path="/code" element={<CodePage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/util/comparator" element={<TensorComparatorPage />} />
+            <Route path="/tensor-comparator" element={<Navigate to="/util/comparator" replace />} />
             
             <Route path="*" element={<Navigate to="/project" replace />} />
           </Routes>
