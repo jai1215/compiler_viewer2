@@ -75,3 +75,4 @@ compiler_output2
 access.log
 backend/logs/access.log
 samples/debug_ir.json
+backend/logs/access.log

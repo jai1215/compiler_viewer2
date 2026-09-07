@@ -159,6 +159,7 @@ export default function ProjectViewerPage() {
   // 1. Fetch stage content when activeStage changes
   useEffect(() => {
     if (!project || !activeStage) return;
+    let cancelled = false;
 
     setIsLoading(true);
     setError(null);
@@ -167,6 +168,7 @@ export default function ProjectViewerPage() {
     const loadStage = async () => {
       try {
         const data = await api.getStageData(project.path, activeStage);
+        if (cancelled) return;
         if (activeStage === 'stage0' || activeStage === 'stage1') {
           // Graph stages: set in graph store so <GraphPage /> shows it
           setGraphData(data, `${project.path}/${activeStage}/graph.json`);
@@ -209,14 +211,16 @@ export default function ProjectViewerPage() {
           }
         }
       } catch (err: any) {
+        if (cancelled) return;
         console.error('Failed to load stage data:', err);
         setError(err.message || 'Failed to load stage data');
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     loadStage();
+    return () => { cancelled = true; };
   }, [project, activeStage, setGraphData]);
 
   // Handle stage tab click

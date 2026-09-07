@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test:graph": "node --test tests/graph-layout.test.mjs",
     "dev": "node --import ./patch-node.mjs ./node_modules/vite/bin/vite.js",
     "build": "tsc -b && node --import ./patch-node.mjs ./node_modules/vite/bin/vite.js build",
     "lint": "oxlint",

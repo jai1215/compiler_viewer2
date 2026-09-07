@@ -1,0 +1,14 @@
+{
+  "name": "@compiler-viewer/graph-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts", "./style.css": "./graph-viewer.css" },
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "@xyflow/react": "^12.11.2"
+  },
+  "dependencies": { "elkjs": "^0.11.1" }
+}

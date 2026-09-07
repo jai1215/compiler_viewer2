@@ -175,10 +175,8 @@ export default function GraphToolbar({ onFitView, onToggleMinimap, minimapVisibl
                   cursor: 'pointer',
                 }}
               >
-                <option value="dynamic-elk">Dynamic ELK Bends (Move with Node)</option>
-                <option value="step">Orthogonal Step (Live Lines)</option>
-                <option value="bezier">Smooth Bezier Curves</option>
-                <option value="straight">Direct Straight Lines</option>
+                <option value="dynamic-elk">Routed · Rounded corners</option>
+                <option value="step">Routed · Square corners</option>
               </select>
             </div>
 

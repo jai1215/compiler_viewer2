@@ -1,0 +1,13 @@
+.graph-viewer {
+  --gv-edge: #64748b;
+  --gv-grid: #d9e1ea;
+  position: relative; width: 100%; height: 100%; min-height: 200px;
+  background: #fafbfd; color: #243247; font-family: Inter, system-ui, sans-serif;
+}
+.graph-viewer .gv-node {
+  width: 100%; height: 100%; position: relative; box-sizing: border-box;
+  border: 0; cursor: pointer;
+}
+.graph-viewer .gv-port { width: 4px; height: 4px; min-width: 0; min-height: 0; border: 0; background: #64748b; border-radius: 50%; }
+.graph-viewer .gv-status { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 10; padding: 16px 24px; background: white; border: 1px solid #dbe3ec; border-radius: 8px; font-size: 13px; }
+.graph-viewer .react-flow__controls, .graph-viewer .react-flow__minimap { background: white; border: 1px solid #dbe3ec; border-radius: 6px; overflow: hidden; }
