@@ -112,6 +112,14 @@ export default function UrlPathLoader() {
         try {
           // Open project
           const info = await api.openProject(targetPath!);
+          // Code-analysis deep links work for code-only workspaces, without graph.json.
+          if (window.location.pathname === '/project/analysis' || window.location.pathname === '/code') {
+            setProject(info);
+            const stages = await api.getStages(info.path);
+            setStages(stages.stages);
+            addPathToRecent(info.path);
+            return;
+          }
           
           // Check if it is a multi-stage project
           const stageInfo = await api.getStages(targetPath!);
@@ -137,6 +145,12 @@ export default function UrlPathLoader() {
             if (!currentPath.startsWith('/project/viewer')) {
               navigate('/project/viewer');
             }
+          } else if (!info.graph_json_path && (await api.getAnalysisLayers(info.path)).layers.length) {
+            setProject(info);
+            setStages(null);
+            setActiveStage(null);
+            addPathToRecent(info.path);
+            navigate('/project/analysis');
           } else {
             // Determine path to load: if info has graph_json_path, use that. Otherwise use targetPath.
             const loadPath = info.graph_json_path || targetPath!;

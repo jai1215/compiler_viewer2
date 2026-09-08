@@ -415,6 +415,7 @@ export default function CodePage() {
           </div>
 
           {/* Search bar */}
+          <button className="btn" onClick={() => navigate('/project/analysis')} style={{ width: '100%', marginBottom: 12 }}>Layer 분석 · MMU / DMA 그래프 →</button>
           <div style={{ position: 'relative', marginBottom: '12px' }}>
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: UI_THEME.textMuted }} />
             <input

@@ -1,4 +1,5 @@
 import type { GraphData, ProjectInfo } from '../types/graph';
+import type { Analysis, LayerIndex } from '../features/compiler-analysis/types';
 
 const BASE = '/api';
 
@@ -15,6 +16,14 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getAnalysisLayers(path: string, signal?: AbortSignal): Promise<{ layers: LayerIndex[] }> {
+    return request(`/compiler-analysis/layers?path=${encodeURIComponent(path)}`, { signal });
+  },
+
+  getLayerAnalysis(path: string, layer: number, signal?: AbortSignal): Promise<Analysis> {
+    return request(`/compiler-analysis/layer?path=${encodeURIComponent(path)}&layer=${layer}`, { signal });
+  },
+
   health(): Promise<{ status: string }> {
     return request('/health');
   },

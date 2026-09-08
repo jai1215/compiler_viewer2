@@ -28,6 +28,7 @@ const MENU: MenuItem[] = [
       { label: 'Stage Viewer', path: '/project/viewer' },
       { label: 'Project Summary', path: '/project/summary' },
       { label: 'Generated Code', path: '/code' },
+      { label: 'Layer Analysis · MMU / DMA', path: '/project/analysis' },
       { label: 'Access Logs', path: '/logs' },
     ],
   },

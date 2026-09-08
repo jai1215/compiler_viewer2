@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { PanelLeftOpen, PanelRightOpen } from 'lucide-react';
 import Header from './layout/Header';
 import MainMenu from './layout/MainMenu';
@@ -18,6 +18,7 @@ import MemoryPage from './pages/MemoryPage';
 import SchedulingPage from './pages/SchedulingPage';
 import ProfilingPage from './pages/ProfilingPage';
 import CodePage from './pages/CodePage';
+import CompilerAnalysisPage from './pages/CompilerAnalysisPage';
 import SettingsPage from './pages/SettingsPage';
 import { TensorComparatorPage } from './features/tensor-comparator';
 import { useLayoutStore } from './stores/layoutStore';
@@ -25,16 +26,21 @@ import UrlPathLoader from './components/UrlPathLoader';
 
 
 export default function App() {
+  return <BrowserRouter><AppShell /></BrowserRouter>;
+}
+
+function AppShell() {
+  const hasOwnDetail = useLocation().pathname === '/project/analysis';
   const isLeftMenuOpen = useLayoutStore((s) => s.isLeftMenuOpen);
   const isRightPanelOpen = useLayoutStore((s) => s.isRightPanelOpen);
   const toggleLeftMenu = useLayoutStore((s) => s.toggleLeftMenu);
   const toggleRightPanel = useLayoutStore((s) => s.toggleRightPanel);
 
   const leftWidth = isLeftMenuOpen ? 'var(--sidebar-width)' : '0px';
-  const rightWidth = isRightPanelOpen ? 'var(--detail-width)' : '0px';
+  const rightWidth = isRightPanelOpen && !hasOwnDetail ? 'var(--detail-width)' : '0px';
 
   return (
-    <BrowserRouter>
+    <>
       <UrlPathLoader />
       <div
         className="app-shell"
@@ -57,7 +63,7 @@ export default function App() {
             </button>
           )}
 
-          {!isRightPanelOpen && (
+          {!isRightPanelOpen && !hasOwnDetail && (
             <button
               className="floating-panel-btn floating-panel-btn--right"
               onClick={toggleRightPanel}
@@ -88,6 +94,7 @@ export default function App() {
             <Route path="/scheduling" element={<SchedulingPage />} />
             <Route path="/profiling" element={<ProfilingPage />} />
             <Route path="/code" element={<CodePage />} />
+            <Route path="/project/analysis" element={<CompilerAnalysisPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/util/comparator" element={<TensorComparatorPage />} />
             <Route path="/tensor-comparator" element={<Navigate to="/util/comparator" replace />} />
@@ -96,8 +103,8 @@ export default function App() {
           </Routes>
         </main>
 
-        <DetailPanel />
+        {!hasOwnDetail && <DetailPanel />}
       </div>
-    </BrowserRouter>
+    </>
   );
 }

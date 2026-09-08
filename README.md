@@ -2,6 +2,8 @@
 
 그래프 뷰어를 다른 React 프로젝트에 포함하려면 [GraphViewer 통합 가이드](frontend/src/features/graph-viewer/INTEGRATION.ko.md)를 참고하세요.
 
+DS/SS 생성 코드의 Layer별 동작·MMU·DMA 분석은 **Project → Layer Analysis · MMU / DMA**에서 확인할 수 있습니다. 독립 모듈 연동 방법은 [Layer 분석 통합 가이드](docs/compiler-analysis/INTEGRATION.ko.md), 실제 코드 진단은 [분석 집계](docs/compiler-analysis/CORPUS.ko.md)를 참고하세요.
+
 > 컴파일러가 생성하는 그래프, 텐서, 중간 IR, 메모리, 프로파일링 결과 및 생성 코드를 웹에서 확인하는 통합 분석 도구
 http://localhost:8800/graph?path=c:/project/graph_viewer/samples/resnet50/graph.json
 ---

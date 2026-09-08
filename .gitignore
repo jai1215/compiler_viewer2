@@ -71,6 +71,7 @@ samples/executorch/graph.json
 *.temp
 compiler_output
 compiler_output2
+compiler_output3
 
 access.log
 backend/logs/access.log

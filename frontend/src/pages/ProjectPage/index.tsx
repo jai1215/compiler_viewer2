@@ -128,6 +128,8 @@ export default function ProjectPage() {
           const formatBadge = format ? ` [${format}]` : '';
           setSuccess(`Opened workspace: ${info.name}${formatBadge}. Graph loaded (${res.data.subgraphs[0]?.operations.length ?? 0} ops).`);
           setTimeout(() => navigate('/graph'), 600);
+        } else if ((await api.getAnalysisLayers(info.path)).layers.length) {
+          navigate('/project/analysis');
         } else {
           setSuccess(`Workspace opened: ${info.name}. No graph file found – enter the path below.`);
         }
